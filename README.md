@@ -1,0 +1,149 @@
+# Cost Reduction Program V2
+
+Aplicação corporativa para gestão do programa de redução de custos da Hyundai Motor Brasil — Production Control. A V2 substitui a lógica de protótipo por uma fundação executável, navegável e preparada para Supabase, GitHub e Vercel.
+
+## O que está incluído
+
+- Login com Supabase Auth e entrada automática em modo demo quando as credenciais não existem.
+- Dashboard executivo com meta anual de R$ 15 milhões, Forecast, Actual YTD, gap, status de ideias, ranking e ações críticas.
+- Banco mestre com 36 ideias mockadas, filtros, paginação, cadastro, edição, detalhe e histórico.
+- Pipeline Kanban com `dnd-kit` e validação inicial de transições.
+- Oito Squads, composição realista, métricas, ranking, portfólio, reuniões e ações.
+- Acompanhamento de MBI, regras Package/SAP Containers e Parts/EO Approval.
+- MCE com Planned, Real, variação e regra conhecida da janela de 13 meses.
+- Saving Expected, Forecast e Actual consolidados por mês e Squad.
+- Reuniões, atas, participantes e central de ações atualizável.
+- Quatro relatórios PDF funcionais (Executive Summary, Ideias, Saving/MCE e Ações), com filtros, histórico auditável e arquivo imutável.
+- Navegação lateral Hyundai retrátil, responsiva e persistida no navegador.
+- Notificações, usuários, permissões centralizadas e configurações.
+- Cache/fallback IndexedDB com Dexie, PWA instalável e infraestrutura Realtime.
+- Schema PostgreSQL, seed, índices, constraints, triggers e políticas RLS.
+
+## Stack
+
+React 19, TypeScript, Vite, React Router, Tailwind CSS 4, Lucide React, Motion, React Hot Toast, Recharts, Supabase, Dexie, dnd-kit, vite-plugin-pwa, jsPDF e jspdf-autotable.
+
+Recharts foi escolhido para os gráficos por oferecer componentes React declarativos, composição flexível, boa responsividade e suporte maduro a linhas, barras, áreas e pizza.
+
+## Início rápido
+
+Requisito recomendado: Node.js 20 ou superior.
+
+```bash
+npm install
+npm run dev
+```
+
+Abra o endereço exibido pelo Vite e selecione **Entrar como Production Control Admin**. O modo demo não exige senha nem Supabase.
+
+## Scripts
+
+```bash
+npm run dev        # desenvolvimento
+npm run typecheck  # validação TypeScript
+npm run lint       # ESLint
+npm run test       # testes Vitest e Testing Library
+npm run build      # build de produção
+npm run preview    # pré-visualização do build
+```
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env.local`:
+
+```env
+VITE_DATA_PROVIDER=mock
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+VITE_GEMINI_API_KEY=
+```
+
+| Variável | Uso |
+| --- | --- |
+| `VITE_DATA_PROVIDER` | `mock` para demonstração; `supabase` para backend real. |
+| `VITE_SUPABASE_URL` | URL pública do projeto Supabase. |
+| `VITE_SUPABASE_ANON_KEY` | Chave anônima pública, protegida pelas políticas RLS. |
+| `VITE_GEMINI_API_KEY` | Reservada para desenvolvimento futuro. Em produção, use Edge Function/servidor. |
+
+Se `supabase` for solicitado sem URL ou anon key, a fábrica de repositories volta com segurança para `mock` e a interface permanece funcional.
+
+## Arquitetura
+
+O fluxo de dados evita acoplamento entre React e Supabase:
+
+```text
+Page / Component
+      ↓
+Hook / Context
+      ↓
+Service
+      ↓
+Repository contract
+      ↓
+MockRepository ou SupabaseRepository
+      ↓
+Dexie / Supabase / PostgreSQL
+```
+
+- `src/features`: páginas e fluxos por domínio.
+- `src/components`: design system, gráficos, formulários, tabelas e feedback.
+- `src/app/providers`: sessão e estado do aplicativo.
+- `src/services`: regras de aplicação e fachadas por domínio.
+- `src/repositories`: contratos e implementações de persistência.
+- `src/lib`: Supabase, Dexie, permissões, Realtime, PDF, IA futura e utilitários.
+- `src/mocks`: conjunto realista e matematicamente coerente para demonstração.
+- `supabase`: migrations, RLS, seed e instruções de ativação.
+
+## Modo demo e persistência local
+
+O `MockDataRepository` carrega os dados iniciais e mantém alterações de ideias no IndexedDB (`CostReductionDB`). O cache cobre ideias, Squads, usuários, dashboard, reuniões e ações, servindo como leitura rápida e fallback — sem tentar resolver sincronização offline complexa nesta versão.
+
+Para restaurar os mocks originais, limpe os dados do site no navegador ou apague o banco `CostReductionDB` nas DevTools.
+
+## Supabase
+
+1. Crie um projeto Supabase.
+2. Instale a CLI opcionalmente e conecte o repositório, ou use o SQL Editor.
+3. Execute as migrations em `supabase/migrations` na ordem numérica.
+4. Execute `supabase/seed.sql`.
+5. Crie usuários em Authentication e ajuste `profiles.role` conforme a governança.
+6. Configure `.env.local` e altere `VITE_DATA_PROVIDER=supabase`.
+
+O schema inclui `profiles`, `departments`, `squads`, histórico de membros, ideias, status, comentários, anexos, forecasts, actuals, MBI, reuniões, participantes, ações, notificações, relatórios gerados e auditoria. Os PDFs são armazenados no bucket privado `generated-reports`. As políticas RLS são a barreira real de segurança; as permissões React existem apenas para experiência de usuário.
+
+### Realtime
+
+As migrations adicionam à publicação Realtime: `ideas`, `saving_forecasts`, `saving_actuals`, `meeting_actions` e `notifications`. Os hooks ficam em `src/lib/realtime/hooks.ts` e devem ser montados apenas nas telas que precisam de atualização ao vivo.
+
+## Regras de domínio registradas
+
+- Meta anual 2026: R$ 15.000.000.
+- Tipos: Package, Parts e Process.
+- Status principais: LI4 Approved, LI5 Implemented e LI6 Rejected.
+- Package: validação relacionada a SAP Containers.
+- Parts: validação relacionada a EO Approvals.
+- MCE: janela de 13 meses; implementação até o dia 15 começa no mês atual, após o dia 15 começa no mês seguinte.
+- Automação futura deve ocorrer somente depois de entender, mapear, padronizar e simplificar o processo.
+
+## PWA
+
+O service worker usa atualização automática e o manifest inclui ícones placeholder. Em produção, substitua os SVGs por ativos oficiais aprovados e valide os critérios de instalação no domínio HTTPS.
+
+## Deploy GitHub → Vercel
+
+1. Crie um repositório e envie o conteúdo deste diretório.
+2. Importe o repositório na Vercel.
+3. Framework preset: **Vite**.
+4. Build command: `npm run build`.
+5. Output directory: `dist`.
+6. Cadastre as variáveis de ambiente.
+
+`vercel.json` redireciona as rotas da SPA para `index.html`, permitindo abrir URLs como `/ideas/:id` diretamente.
+
+## Preparação para produção
+
+Antes do go-live, valide o mapeamento snake_case ↔ domínio no `SupabaseDataRepository`, complete o bucket privado de anexos, testes automatizados, políticas RLS com usuários de cada perfil, trilha de auditoria por trigger, regras oficiais de Carry Over e as integrações governadas com MBI, MCE e SAP.
+
+## Segurança
+
+Nunca inclua `.env`, service role key ou credenciais reais no Git. A anon key pode estar no frontend somente quando RLS estiver habilitado e testado. Integrações com IA devem passar por uma Edge Function ou serviço seguro para não expor chaves no navegador.

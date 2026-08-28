@@ -1,0 +1,85 @@
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import toast from 'react-hot-toast'
+import { dataService } from '../../services'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, Meeting, ProgramAction, ReportFilterRequest } from '../../types/domain'
+import { useAuth } from './AuthProvider'
+
+interface DataContextValue {
+  data: AppSnapshot | null
+  loading: boolean
+  error: string | null
+  reload: () => Promise<void>
+  createIdea: (draft: IdeaDraft) => Promise<Idea>
+  updateIdea: (id: string, changes: Partial<Idea>) => Promise<Idea>
+  addMeeting: (meeting: Meeting) => void
+  updateAction: (id: string, changes: Partial<ProgramAction>) => void
+  generateReport: (filters: ReportFilterRequest) => Promise<GeneratedReport>
+  downloadReport: (report: GeneratedReport) => Promise<Blob>
+}
+
+const DataContext = createContext<DataContextValue | null>(null)
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const { profile } = useAuth()
+  const [data, setData] = useState<AppSnapshot | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const reload = useCallback(async () => {
+    setLoading(true); setError(null)
+    try { setData(await dataService.getSnapshot()) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao carregar dados.') }
+    finally { setLoading(false) }
+  }, [])
+
+  useEffect(() => { void reload() }, [reload])
+
+  const createIdea = useCallback(async (draft: IdeaDraft) => {
+    const idea = await dataService.createIdea(draft)
+    setData((current) => current ? { ...current, ideas: [idea, ...current.ideas] } : current)
+    toast.success('Ideia criada com sucesso.')
+    return idea
+  }, [])
+
+  const updateIdea = useCallback(async (id: string, changes: Partial<Idea>) => {
+    const idea = await dataService.updateIdea(id, changes)
+    setData((current) => current ? { ...current, ideas: current.ideas.map((item) => item.id === id ? idea : item) } : current)
+    toast.success('Ideia atualizada.')
+    return idea
+  }, [])
+
+  const addMeeting = useCallback((meeting: Meeting) => {
+    setData((current) => current ? { ...current, meetings: [meeting, ...current.meetings] } : current)
+    toast.success('Reunião registrada na agenda.')
+  }, [])
+
+  const updateAction = useCallback((id: string, changes: Partial<ProgramAction>) => {
+    setData((current) => current ? { ...current, actions: current.actions.map((action) => action.id === id ? { ...action, ...changes } : action) } : current)
+    toast.success('Ação atualizada.')
+  }, [])
+
+  const generateReport = useCallback(async (filters: ReportFilterRequest) => {
+    if (!data || !profile) throw new Error('Dados ou usuário indisponíveis.')
+    try {
+      const report = await dataService.generateReport(data, filters, profile)
+      setData((current) => current ? { ...current, generatedReports: [report, ...current.generatedReports.filter((item) => item.id !== report.id)] } : current)
+      toast.success('Relatório gerado e arquivado.')
+      return report
+    } catch (reason) {
+      await reload()
+      throw reason
+    }
+  }, [data, profile, reload])
+
+  const downloadReport = useCallback((report: GeneratedReport) => dataService.downloadGeneratedReport(report), [])
+
+  const value = useMemo(() => ({ data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport }), [data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport])
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>
+}
+
+export function useAppData() {
+  const context = useContext(DataContext)
+  if (!context) throw new Error('useAppData deve ser usado dentro de DataProvider.')
+  return context
+}

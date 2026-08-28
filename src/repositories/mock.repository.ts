@@ -1,0 +1,71 @@
+import { cacheSnapshot, getCachedSnapshot, getLocalReportFile, getLocalReports, putLocalReport } from '../lib/database/localDb'
+import { mockSnapshot } from '../mocks/data'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ReportFilterRequest } from '../types/domain'
+import type { DataRepository } from './contracts'
+
+let memory: AppSnapshot = structuredClone(mockSnapshot)
+
+export class MockDataRepository implements DataRepository {
+  async getSnapshot() {
+    const cached = await getCachedSnapshot().catch(() => undefined)
+    const generatedReports = await getLocalReports().catch(() => [])
+    memory = { ...(cached ?? memory), generatedReports }
+    void cacheSnapshot(memory).catch(() => undefined)
+    return structuredClone(memory)
+  }
+
+  async createIdea(draft: IdeaDraft) {
+    const next = memory.ideas.length + 1
+    const idea: Idea = {
+      ...draft,
+      id: `idea-${crypto.randomUUID()}`,
+      code: `CR-2026-${String(next).padStart(3, '0')}`,
+      comments: 0,
+      attachments: 0,
+      history: [{ id: crypto.randomUUID(), status: 'Draft', date: new Date().toISOString().slice(0, 10), author: draft.creator, note: 'Ideia criada no modo demonstração.' }],
+    }
+    memory = { ...memory, ideas: [idea, ...memory.ideas] }
+    void cacheSnapshot(memory).catch(() => undefined)
+    return structuredClone(idea)
+  }
+
+  async updateIdea(id: string, changes: Partial<Idea>) {
+    const current = memory.ideas.find((idea) => idea.id === id)
+    if (!current) throw new Error('Ideia não encontrada.')
+    const updated = { ...current, ...changes }
+    memory = { ...memory, ideas: memory.ideas.map((idea) => idea.id === id ? updated : idea) }
+    void cacheSnapshot(memory).catch(() => undefined)
+    return structuredClone(updated)
+  }
+
+  async createGeneratedReport(input: { name: string; filters: ReportFilterRequest; generatedBy: string; generatedByName: string }) {
+    const report: GeneratedReport = { id: crypto.randomUUID(), type: input.filters.type, name: input.name, filters: input.filters, status: 'generating', generatedBy: input.generatedBy, generatedByName: input.generatedByName, mimeType: 'application/pdf', createdAt: new Date().toISOString() }
+    memory = { ...memory, generatedReports: [report, ...memory.generatedReports] }
+    await putLocalReport(report)
+    return structuredClone(report)
+  }
+
+  async completeGeneratedReport(id: string, fileName: string, file: Blob) {
+    const current = memory.generatedReports.find((report) => report.id === id)
+    if (!current) throw new Error('Relatório não encontrado.')
+    const report: GeneratedReport = { ...current, status: 'completed', fileName, filePath: `demo/${id}/${fileName}`, sizeBytes: file.size, completedAt: new Date().toISOString(), error: undefined }
+    memory = { ...memory, generatedReports: memory.generatedReports.map((item) => item.id === id ? report : item) }
+    await putLocalReport(report, file)
+    return structuredClone(report)
+  }
+
+  async failGeneratedReport(id: string, error: string) {
+    const current = memory.generatedReports.find((report) => report.id === id)
+    if (!current) throw new Error('Relatório não encontrado.')
+    const report: GeneratedReport = { ...current, status: 'failed', error }
+    memory = { ...memory, generatedReports: memory.generatedReports.map((item) => item.id === id ? report : item) }
+    await putLocalReport(report)
+    return structuredClone(report)
+  }
+
+  async downloadGeneratedReport(report: GeneratedReport) {
+    const file = await getLocalReportFile(report.id)
+    if (!file) throw new Error('Arquivo do relatório não está disponível.')
+    return file
+  }
+}
