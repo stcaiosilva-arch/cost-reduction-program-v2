@@ -1,7 +1,6 @@
 import { supabase } from '../lib/supabase/client'
 import { monthNames } from '../lib/utils/formatters'
-import { mockSnapshot } from '../mocks/data'
-import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, IdeaStatus, IdeaType, MbiStatus, Priority, ReportFilterRequest, ReportStatus, ReportType, Risk } from '../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, IdeaStatus, IdeaType, ImportCommitRequest, ImportDomain, ImportJob, ImportPreview, MbiStatus, Priority, ProgramImportPayload, ReportFilterRequest, ReportStatus, ReportType, ResetPreview, ResetResult, Risk } from '../types/domain'
 import type { DataRepository } from './contracts'
 
 interface DbIdea {
@@ -17,8 +16,10 @@ interface DbMbi { id:string;idea_id:string;status:MbiStatus;owner_name:string;pl
 interface DbNotification { id:string;title:string;message:string;notification_type:string;created_at:string;read_at?:string }
 interface DbSaving { reference_month:string;forecast_value?:number;actual_value?:number }
 interface DbGeneratedReport { id:string;report_type:ReportType;name:string;filters:ReportFilterRequest;status:ReportStatus;generated_by:string;generated_by_name:string;file_name?:string;storage_path?:string;mime_type:string;size_bytes?:number;error_message?:string;created_at:string;completed_at?:string }
+interface DbImportJob { id:string;file_name:string;file_hash:string;status:'completed'|'failed';total_rows:number;inserted_rows:number;updated_rows:number;warning_count:number;created_by_name:string;created_at:string;completed_at?:string;error_message?:string }
 
 const mapGeneratedReport=(row:DbGeneratedReport):GeneratedReport=>({ id:row.id,type:row.report_type,name:row.name,filters:row.filters,status:row.status,generatedBy:row.generated_by,generatedByName:row.generated_by_name,fileName:row.file_name,filePath:row.storage_path,mimeType:row.mime_type,sizeBytes:row.size_bytes,error:row.error_message,createdAt:row.created_at,completedAt:row.completed_at })
+const mapImportJob=(row:DbImportJob):ImportJob=>({id:row.id,fileName:row.file_name,fileHash:row.file_hash,status:row.status,totalRows:row.total_rows,insertedRows:row.inserted_rows,updatedRows:row.updated_rows,warningCount:row.warning_count,createdByName:row.created_by_name,createdAt:row.created_at,completedAt:row.completed_at,error:row.error_message})
 
 const mapIdea=(row:DbIdea):Idea=>({
   id:row.id,code:row.code,mbiId:row.mbi_id,title:row.title,description:row.description,category:row.category,type:row.idea_type,status:row.status,squadId:row.squad_id,

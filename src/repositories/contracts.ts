@@ -1,4 +1,4 @@
-import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ReportFilterRequest } from '../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ImportCommitRequest, ImportJob, ImportPreview, ProgramImportPayload, ReportFilterRequest, ResetPreview, ResetResult } from '../types/domain'
 
 export interface DataRepository {
   getSnapshot(): Promise<AppSnapshot>
@@ -8,4 +8,9 @@ export interface DataRepository {
   completeGeneratedReport(id: string, fileName: string, file: Blob): Promise<GeneratedReport>
   failGeneratedReport(id: string, error: string): Promise<GeneratedReport>
   downloadGeneratedReport(report: GeneratedReport): Promise<Blob>
+  previewImport(payload: ProgramImportPayload): Promise<ImportPreview>
+  commitImport(request: ImportCommitRequest): Promise<ImportJob>
+  listImportHistory(): Promise<ImportJob[]>
+  getResetPreview(): Promise<ResetPreview>
+  resetTestData(confirmation: string): Promise<ResetResult>
 }

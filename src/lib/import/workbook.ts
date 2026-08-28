@@ -1,0 +1,271 @@
+import type { ImportDomain, ImportIssue, ImportRecord, ImportSheet, ImportSheetMapping, ProgramImportPayload } from '../../types/domain'
+
+export interface ImportFieldDefinition {
+  key: string
+  label: string
+  required?: boolean
+  kind?: 'text' | 'number' | 'boolean' | 'date' | 'time' | 'list'
+  values?: string[]
+  aliases?: string[]
+}
+
+export const importDomainLabels: Record<ImportDomain, string> = {
+  departments: 'Departamentos', squads: 'Squads', members: 'Membros', ideas: 'Ideias', forecasts: 'Forecast',
+  actuals: 'Actual', mbi: 'MBI', meetings: 'Reuniões', attendees: 'Participantes', actions: 'Ações',
+}
+
+export const importDomains = Object.keys(importDomainLabels) as ImportDomain[]
+
+const common = {
+  active: { key: 'active', label: 'Ativo', kind: 'boolean', aliases: ['ativo', 'status_ativo'] } satisfies ImportFieldDefinition,
+}
+
+export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
+  departments: [
+    { key: 'code', label: 'Código', required: true, aliases: ['codigo', 'department_code', 'cod_departamento'] },
+    { key: 'name', label: 'Nome', required: true, aliases: ['nome', 'departamento', 'department'] }, common.active,
+  ],
+  squads: [
+    { key: 'code', label: 'Código', required: true, aliases: ['codigo', 'squad_code', 'cod_squad'] },
+    { key: 'name', label: 'Nome', required: true, aliases: ['nome', 'squad'] },
+    { key: 'annual_target', label: 'Meta anual', kind: 'number', aliases: ['meta_anual', 'target'] }, common.active,
+  ],
+  members: [
+    { key: 'external_key', label: 'ID externo', required: true, aliases: ['id_externo', 'member_id', 'matricula'] },
+    { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
+    { key: 'member_name', label: 'Nome', required: true, aliases: ['nome', 'membro'] },
+    { key: 'department_code', label: 'Código do Departamento', aliases: ['departamento', 'cod_departamento'] },
+    { key: 'member_role', label: 'Papel', aliases: ['papel', 'funcao'] },
+    { key: 'joined_at', label: 'Entrada', kind: 'date', aliases: ['data_entrada', 'inicio'] }, common.active,
+  ],
+  ideas: [
+    { key: 'code', label: 'Código', required: true, aliases: ['codigo', 'idea_code', 'id_ideia'] },
+    { key: 'title', label: 'Título', required: true, aliases: ['titulo', 'ideia'] },
+    { key: 'description', label: 'Descrição', aliases: ['descricao'] },
+    { key: 'category', label: 'Categoria', required: true, aliases: ['categoria'] },
+    { key: 'idea_type', label: 'Tipo', required: true, kind: 'list', values: ['Package', 'Parts', 'Process'], aliases: ['tipo'] },
+    { key: 'status', label: 'Status', kind: 'list', values: ['Draft', 'Submitted', 'Under Analysis', 'Validation', 'LI4 Approved', 'LI5 Implemented', 'LI6 Rejected'] },
+    { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
+    { key: 'department_code', label: 'Código do Departamento', aliases: ['departamento', 'cod_departamento'] },
+    { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
+    { key: 'mbi_id', label: 'MBI ID', aliases: ['mbi'] },
+    { key: 'expected_saving', label: 'Saving esperado', kind: 'number', aliases: ['saving_esperado', 'expected'] },
+    { key: 'approved_saving', label: 'Saving aprovado', kind: 'number', aliases: ['saving_aprovado', 'approved'] },
+    { key: 'forecast_saving', label: 'Saving forecast', kind: 'number', aliases: ['forecast'] },
+    { key: 'actual_saving', label: 'Saving actual', kind: 'number', aliases: ['actual', 'real'] },
+    { key: 'created_at', label: 'Criação', kind: 'date', aliases: ['data_criacao'] },
+    { key: 'submitted_at', label: 'Submissão', kind: 'date', aliases: ['data_submissao'] },
+    { key: 'planned_implementation', label: 'Implementação planejada', kind: 'date', aliases: ['implementacao_planejada'] },
+    { key: 'actual_implementation', label: 'Implementação real', kind: 'date', aliases: ['implementacao_real'] },
+    { key: 'validation_method', label: 'Validação', aliases: ['validacao'] },
+    { key: 'priority', label: 'Prioridade', kind: 'list', values: ['Baixa', 'Média', 'Alta', 'Crítica'], aliases: ['prioridade'] },
+    { key: 'risk', label: 'Risco', kind: 'list', values: ['Baixo', 'Médio', 'Alto'], aliases: ['risco'] },
+    { key: 'tags', label: 'Tags', aliases: ['etiquetas'] },
+  ],
+  forecasts: [
+    { key: 'idea_code', label: 'Código da Ideia', required: true, aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'reference_month', label: 'Mês', required: true, kind: 'date', aliases: ['mes', 'competencia'] },
+    { key: 'planned_volume', label: 'Volume planejado', kind: 'number', aliases: ['volume_planejado'] },
+    { key: 'saving_per_unit', label: 'Saving unitário', kind: 'number', aliases: ['saving_unitario'] },
+    { key: 'forecast_value', label: 'Forecast', kind: 'number', aliases: ['valor_forecast'] },
+    { key: 'carry_over_value', label: 'Carry over', kind: 'number', aliases: ['carry_over'] },
+    { key: 'source', label: 'Fonte', aliases: ['origem'] },
+  ],
+  actuals: [
+    { key: 'idea_code', label: 'Código da Ideia', required: true, aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'reference_month', label: 'Mês', required: true, kind: 'date', aliases: ['mes', 'competencia'] },
+    { key: 'actual_volume', label: 'Volume real', kind: 'number', aliases: ['volume_real'] },
+    { key: 'saving_per_unit', label: 'Saving unitário', kind: 'number', aliases: ['saving_unitario'] },
+    { key: 'actual_value', label: 'Actual', kind: 'number', aliases: ['valor_actual', 'real'] },
+    { key: 'source', label: 'Fonte', aliases: ['origem'] },
+  ],
+  mbi: [
+    { key: 'idea_code', label: 'Código da Ideia', required: true, aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'status', label: 'Status', kind: 'list', values: ['Not Started', 'Pending', 'In Progress', 'Registered', 'Validated', 'Issue'] },
+    { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
+    { key: 'planned_date', label: 'Data planejada', kind: 'date', aliases: ['data_planejada'] },
+    { key: 'registered_at', label: 'Registro', kind: 'date', aliases: ['data_registro'] },
+    { key: 'pending_reason', label: 'Pendência', aliases: ['pendencia', 'motivo_pendencia'] },
+    { key: 'note', label: 'Nota', aliases: ['observacao'] },
+    { key: 'sla_days', label: 'SLA dias', kind: 'number', aliases: ['sla'] },
+  ],
+  meetings: [
+    { key: 'external_key', label: 'ID externo', required: true, aliases: ['id_externo', 'meeting_id'] },
+    { key: 'title', label: 'Título', required: true, aliases: ['titulo', 'reuniao'] },
+    { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
+    { key: 'meeting_type', label: 'Tipo', required: true, kind: 'list', values: ['Brainstorm', 'Out of Doors', 'Follow Up', 'General'], aliases: ['tipo'] },
+    { key: 'meeting_date', label: 'Data', required: true, kind: 'date', aliases: ['data'] },
+    { key: 'start_time', label: 'Hora', required: true, kind: 'time', aliases: ['hora'] },
+    { key: 'agenda', label: 'Agenda', aliases: ['pauta'] },
+    { key: 'notes', label: 'Notas', aliases: ['notas'] },
+    { key: 'minutes', label: 'Ata', aliases: ['minuta'] },
+    { key: 'status', label: 'Status', kind: 'list', values: ['Agendada', 'Concluída', 'Cancelada'] },
+  ],
+  attendees: [
+    { key: 'meeting_key', label: 'ID da Reunião', required: true, aliases: ['reuniao', 'meeting_id'] },
+    { key: 'attendee_name', label: 'Participante', required: true, aliases: ['participante', 'nome'] },
+    { key: 'attended', label: 'Compareceu', kind: 'boolean', aliases: ['compareceu', 'presente'] },
+  ],
+  actions: [
+    { key: 'external_key', label: 'ID externo', required: true, aliases: ['id_externo', 'action_id'] },
+    { key: 'description', label: 'Descrição', required: true, aliases: ['descricao', 'acao'] },
+    { key: 'origin', label: 'Origem', kind: 'list', values: ['Reunião', 'Ideia', 'Programa', 'MBI', 'MCE'], aliases: ['origem'] },
+    { key: 'meeting_key', label: 'ID da Reunião', aliases: ['reuniao', 'meeting_id'] },
+    { key: 'idea_code', label: 'Código da Ideia', aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
+    { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
+    { key: 'priority', label: 'Prioridade', kind: 'list', values: ['Baixa', 'Média', 'Alta', 'Crítica'], aliases: ['prioridade'] },
+    { key: 'status', label: 'Status', kind: 'list', values: ['Open', 'In Progress', 'Blocked', 'Completed', 'Cancelled'] },
+    { key: 'due_date', label: 'Prazo', required: true, kind: 'date', aliases: ['prazo', 'data_limite'] },
+    { key: 'completed_at', label: 'Conclusão', kind: 'date', aliases: ['conclusao'] },
+  ],
+}
+
+const emptyPayload = (): ProgramImportPayload => Object.fromEntries(importDomains.map((domain) => [domain, []])) as ProgramImportPayload
+const comparable = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+const cellText = (value: unknown): string => {
+  if (value == null) return ''
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  if (typeof value === 'object' && value && 'text' in value) return String((value as { text: unknown }).text)
+  if (typeof value === 'object' && value && 'result' in value) return cellText((value as { result: unknown }).result)
+  return String(value).trim()
+}
+
+function parseCsv(text: string): string[][] {
+  const delimiter = (text.split(/\r?\n/, 1)[0].match(/;/g)?.length ?? 0) > (text.split(/\r?\n/, 1)[0].match(/,/g)?.length ?? 0) ? ';' : ','
+  const rows: string[][] = []; let row: string[] = []; let value = ''; let quoted = false
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index]
+    if (char === '"' && quoted && text[index + 1] === '"') { value += '"'; index += 1 }
+    else if (char === '"') quoted = !quoted
+    else if (char === delimiter && !quoted) { row.push(value.trim()); value = '' }
+    else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && text[index + 1] === '\n') index += 1
+      row.push(value.trim()); if (row.some(Boolean)) rows.push(row); row = []; value = ''
+    } else value += char
+  }
+  row.push(value.trim()); if (row.some(Boolean)) rows.push(row)
+  return rows
+}
+
+export async function readImportFile(file: File): Promise<ImportSheet[]> {
+  if (file.size > 15 * 1024 * 1024) throw new Error('O arquivo excede o limite de 15 MB.')
+  if (file.name.toLowerCase().endsWith('.csv')) {
+    const matrix = parseCsv(await file.text())
+    if (!matrix.length) throw new Error('CSV vazio.')
+    const headers = matrix[0].map(cellText)
+    return [{ name: file.name.replace(/\.csv$/i, ''), headers, rows: matrix.slice(1).map((values) => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']))) }]
+  }
+  const ExcelJS = await import('exceljs')
+  const workbook = new ExcelJS.Workbook()
+  await workbook.xlsx.load(await file.arrayBuffer())
+  return workbook.worksheets.flatMap((worksheet) => {
+    const headerRow = worksheet.getRow(1)
+    const headers = Array.from({ length: headerRow.cellCount }, (_, index) => cellText(headerRow.getCell(index + 1).value))
+    if (!headers.some(Boolean)) return []
+    const rows: Record<string, unknown>[] = []
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return
+      const item = Object.fromEntries(headers.map((header, index) => [header, row.getCell(index + 1).value]))
+      if (Object.values(item).some((value) => cellText(value))) rows.push(item)
+    })
+    return [{ name: worksheet.name, headers, rows }]
+  })
+}
+
+export function suggestDomain(sheetName: string): ImportDomain | '' {
+  const target = comparable(sheetName)
+  return importDomains.find((domain) => [domain, importDomainLabels[domain], ...(domain === 'forecasts' ? ['forecast'] : []), ...(domain === 'actuals' ? ['actual', 'real'] : [])].some((name) => comparable(name) === target)) ?? ''
+}
+
+export function autoMapColumns(headers: string[], domain: ImportDomain): Record<string, string> {
+  const result: Record<string, string> = {}
+  for (const field of importFields[domain]) {
+    const names = [field.key, field.label, ...(field.aliases ?? [])].map(comparable)
+    const found = headers.find((header) => names.includes(comparable(header)))
+    if (found) result[field.key] = found
+  }
+  return result
+}
+
+function normalizeDate(value: string): string | null {
+  if (!value) return null
+  if (/^\d{4}-\d{2}(-\d{2})?$/.test(value)) return value.length === 7 ? `${value}-01` : value
+  const match = value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)
+  if (match) return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
+  return null
+}
+
+function normalizeValue(raw: unknown, field: ImportFieldDefinition): string | number | boolean | null {
+  const value = cellText(raw)
+  if (!value) return null
+  if (field.kind === 'number') {
+    const clean = value.replace(/R\$|\s/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.')
+    const parsed = Number(clean); return Number.isFinite(parsed) ? parsed : null
+  }
+  if (field.kind === 'boolean') return ['1', 'true', 'sim', 'yes', 'ativo', 'x'].includes(comparable(value))
+  if (field.kind === 'date') return normalizeDate(value)
+  if (field.kind === 'time') return /^\d{1,2}:\d{2}/.test(value) ? value.slice(0, 5).padStart(5, '0') : null
+  return value
+}
+
+export function normalizeImport(sheets: ImportSheet[], mappings: ImportSheetMapping[]): { payload: ProgramImportPayload; issues: ImportIssue[] } {
+  const payload = emptyPayload(); const issues: ImportIssue[] = []
+  for (const mapping of mappings) {
+    if (!mapping.domain) continue
+    const sheet = sheets.find((item) => item.name === mapping.sheetName)
+    if (!sheet) continue
+    const seen = new Set<string>()
+    const keyFields: Partial<Record<ImportDomain, string[]>> = { departments: ['code'], squads: ['code'], members: ['external_key'], ideas: ['code'], forecasts: ['idea_code', 'reference_month'], actuals: ['idea_code', 'reference_month'], mbi: ['idea_code'], meetings: ['external_key'], attendees: ['meeting_key', 'attendee_name'], actions: ['external_key'] }
+    sheet.rows.forEach((rawRow, index) => {
+      const row: ImportRecord = {}
+      for (const field of importFields[mapping.domain as ImportDomain]) {
+        const source = mapping.columns[field.key]
+        const raw = source ? rawRow[source] : undefined
+        const normalized = normalizeValue(raw, field)
+        if (field.required && (normalized === null || normalized === '')) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} é obrigatório.` })
+        else if (raw != null && cellText(raw) && normalized === null) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} possui formato inválido.` })
+        else if (field.values && normalized && !field.values.includes(String(normalized))) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} deve ser: ${field.values.join(', ')}.` })
+        if (normalized !== null) row[field.key] = field.key === 'tags' ? String(normalized).split(/[;,]/).map((tag) => tag.trim()).filter(Boolean).join(',') : normalized
+      }
+      const duplicateKey = (keyFields[mapping.domain as ImportDomain] ?? []).map((key) => row[key]).join('|').toLowerCase()
+      if (duplicateKey && seen.has(duplicateKey)) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, message: 'Chave duplicada dentro do arquivo.' })
+      seen.add(duplicateKey)
+      payload[mapping.domain as ImportDomain].push(row)
+    })
+  }
+  const totalRows = Object.values(payload).reduce((sum, rows) => sum + rows.length, 0)
+  if (!totalRows) issues.push({ severity: 'error', domain: 'ideas', row: 0, message: 'Nenhuma aba foi mapeada para importação.' })
+  if (totalRows > 5000) issues.push({ severity: 'error', domain: 'ideas', row: 0, message: 'A importação aceita no máximo 5.000 linhas.' })
+  return { payload, issues }
+}
+
+export async function createImportTemplate(): Promise<Blob> {
+  const ExcelJS = await import('exceljs')
+  const workbook = new ExcelJS.Workbook(); workbook.creator = 'Cost Reduction Program'; workbook.created = new Date()
+  const examples: Partial<Record<ImportDomain, ImportRecord>> = {
+    departments: { code: 'PC', name: 'Production Control', active: true },
+    squads: { code: 'S01', name: 'SQUAD 01', annual_target: 1500000, active: true },
+    members: { external_key: 'MAT-001', squad_code: 'S01', member_name: 'Nome do membro', department_code: 'PC', member_role: 'Membro', joined_at: '2026-01-01', active: true },
+    ideas: { code: 'CR-2026-0001', title: 'Exemplo de ideia', category: 'Processo', idea_type: 'Process', status: 'Draft', squad_code: 'S01', department_code: 'PC', owner_name: 'Responsável', expected_saving: 10000, priority: 'Média', risk: 'Médio' },
+    forecasts: { idea_code: 'CR-2026-0001', reference_month: '2026-01-01', forecast_value: 1000, source: 'MCE' },
+    actuals: { idea_code: 'CR-2026-0001', reference_month: '2026-01-01', actual_value: 900, source: 'MCE' },
+    mbi: { idea_code: 'CR-2026-0001', status: 'Not Started', owner_name: 'Responsável', planned_date: '2026-02-01', sla_days: 7 },
+    meetings: { external_key: 'REU-001', title: 'Follow Up', squad_code: 'S01', meeting_type: 'Follow Up', meeting_date: '2026-01-10', start_time: '09:00', status: 'Agendada' },
+    attendees: { meeting_key: 'REU-001', attendee_name: 'Nome do participante', attended: true },
+    actions: { external_key: 'ACAO-001', description: 'Ação de exemplo', origin: 'Reunião', meeting_key: 'REU-001', squad_code: 'S01', owner_name: 'Responsável', priority: 'Média', status: 'Open', due_date: '2026-01-31' },
+  }
+  for (const domain of importDomains) {
+    const worksheet = workbook.addWorksheet(importDomainLabels[domain].slice(0, 31))
+    worksheet.columns = importFields[domain].map((field) => ({ header: field.key, key: field.key, width: Math.max(16, field.key.length + 3) }))
+    worksheet.addRow(examples[domain] ?? {})
+    worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; worksheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002C5F' } }; worksheet.views = [{ state: 'frozen', ySplit: 1 }]
+  }
+  const buffer = await workbook.xlsx.writeBuffer()
+  return new Blob([buffer as ArrayBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+}
+
+export async function sha256(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}

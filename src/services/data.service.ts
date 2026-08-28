@@ -1,5 +1,5 @@
 import type { DataRepository } from '../repositories/contracts'
-import type { AppSnapshot, DashboardSummary, GeneratedReport, Idea, IdeaDraft, Profile, ReportFilterRequest } from '../types/domain'
+import type { AppSnapshot, DashboardSummary, GeneratedReport, Idea, IdeaDraft, ImportCommitRequest, Profile, ProgramImportPayload, ReportFilterRequest } from '../types/domain'
 import { generateReportPdf, reportLabels } from '../lib/pdf/reportGenerator'
 
 export class DataService {
@@ -22,6 +22,11 @@ export class DataService {
     }
   }
   downloadGeneratedReport(report: GeneratedReport) { return this.repository.downloadGeneratedReport(report) }
+  previewImport(payload: ProgramImportPayload) { return this.repository.previewImport(payload) }
+  commitImport(request: ImportCommitRequest) { return this.repository.commitImport(request) }
+  listImportHistory() { return this.repository.listImportHistory() }
+  getResetPreview() { return this.repository.getResetPreview() }
+  resetTestData(confirmation: string) { return this.repository.resetTestData(confirmation) }
 
   calculateDashboard(ideas: Idea[], annualTarget: number, openActions: number): DashboardSummary {
     const actual = ideas.reduce((sum, idea) => sum + idea.actualSaving, 0)

@@ -198,3 +198,69 @@ export interface AppSnapshot {
 }
 
 export type IdeaDraft = Omit<Idea, 'id' | 'code' | 'history' | 'comments' | 'attachments'>
+
+export type ImportDomain = 'departments' | 'squads' | 'members' | 'ideas' | 'forecasts' | 'actuals' | 'mbi' | 'meetings' | 'attendees' | 'actions'
+export type ImportIssueSeverity = 'error' | 'warning'
+
+export interface ImportIssue {
+  severity: ImportIssueSeverity
+  domain: ImportDomain
+  row: number
+  field?: string
+  message: string
+}
+
+export interface ImportSheet {
+  name: string
+  headers: string[]
+  rows: Record<string, unknown>[]
+}
+
+export interface ImportSheetMapping {
+  sheetName: string
+  domain: ImportDomain | ''
+  columns: Record<string, string>
+}
+
+export type ImportRecord = Record<string, string | number | boolean | null>
+export type ProgramImportPayload = Record<ImportDomain, ImportRecord[]>
+
+export interface ImportPreview {
+  totalRows: number
+  inserts: Record<ImportDomain, number>
+  updates: Record<ImportDomain, number>
+  issues: ImportIssue[]
+}
+
+export interface ImportCommitRequest {
+  fileName: string
+  fileHash: string
+  payload: ProgramImportPayload
+  warningsAccepted: boolean
+}
+
+export interface ImportJob {
+  id: string
+  fileName: string
+  fileHash: string
+  status: 'completed' | 'failed'
+  totalRows: number
+  insertedRows: number
+  updatedRows: number
+  warningCount: number
+  createdByName: string
+  createdAt: string
+  completedAt?: string
+  error?: string
+}
+
+export interface ResetPreview {
+  enabled: boolean
+  counts: Record<string, number>
+}
+
+export interface ResetResult {
+  deleted: Record<string, number>
+  removedFiles: number
+  storageWarnings: string[]
+}
