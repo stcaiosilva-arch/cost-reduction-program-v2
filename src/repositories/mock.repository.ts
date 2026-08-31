@@ -1,6 +1,6 @@
 import { cacheSnapshot, getCachedSnapshot, getLocalReportFile, getLocalReports, putLocalReport } from '../lib/database/localDb'
 import { mockSnapshot } from '../mocks/data'
-import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ImportCommitRequest, ProgramImportPayload, ReportFilterRequest } from '../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ReportFilterRequest } from '../types/domain'
 import type { DataRepository } from './contracts'
 
 let memory: AppSnapshot = structuredClone(mockSnapshot)
@@ -70,9 +70,9 @@ export class MockDataRepository implements DataRepository {
   }
 
   private supabaseRequired(): never { throw new Error('Ative o provider Supabase para importar ou limpar dados.') }
-  async previewImport(_payload: ProgramImportPayload) { return this.supabaseRequired() }
-  async commitImport(_request: ImportCommitRequest) { return this.supabaseRequired() }
+  async previewImport() { return this.supabaseRequired() }
+  async commitImport() { return this.supabaseRequired() }
   async listImportHistory() { return [] }
   async getResetPreview() { return { enabled: false, counts: {} } }
-  async resetTestData(_confirmation: string) { return this.supabaseRequired() }
+  async resetTestData() { return this.supabaseRequired() }
 }

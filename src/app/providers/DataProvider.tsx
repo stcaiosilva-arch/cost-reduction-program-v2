@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import toast from 'react-hot-toast'
 import { dataService } from '../../services'
-import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, Meeting, ProgramAction, ReportFilterRequest } from '../../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ImportCommitRequest, ImportJob, ImportPreview, Meeting, ProgramAction, ProgramImportPayload, ReportFilterRequest, ResetPreview, ResetResult } from '../../types/domain'
 import { useAuth } from './AuthProvider'
 
 interface DataContextValue {
@@ -16,6 +16,11 @@ interface DataContextValue {
   updateAction: (id: string, changes: Partial<ProgramAction>) => void
   generateReport: (filters: ReportFilterRequest) => Promise<GeneratedReport>
   downloadReport: (report: GeneratedReport) => Promise<Blob>
+  previewImport: (payload: ProgramImportPayload) => Promise<ImportPreview>
+  commitImport: (request: ImportCommitRequest) => Promise<ImportJob>
+  listImportHistory: () => Promise<ImportJob[]>
+  getResetPreview: () => Promise<ResetPreview>
+  resetTestData: (confirmation: string) => Promise<ResetResult>
 }
 
 const DataContext = createContext<DataContextValue | null>(null)
@@ -73,8 +78,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [data, profile, reload])
 
   const downloadReport = useCallback((report: GeneratedReport) => dataService.downloadGeneratedReport(report), [])
+  const previewImport = useCallback((payload: ProgramImportPayload) => dataService.previewImport(payload), [])
+  const listImportHistory = useCallback(() => dataService.listImportHistory(), [])
+  const getResetPreview = useCallback(() => dataService.getResetPreview(), [])
+  const commitImport = useCallback(async (request: ImportCommitRequest) => {
+    const job = await dataService.commitImport(request)
+    await reload()
+    toast.success(`${job.totalRows} linhas importadas com sucesso.`)
+    return job
+  }, [reload])
+  const resetTestData = useCallback(async (confirmation: string) => {
+    const result = await dataService.resetTestData(confirmation)
+    await reload()
+    toast.success('Dados de teste removidos do Supabase.')
+    return result
+  }, [reload])
 
-  const value = useMemo(() => ({ data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport }), [data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport])
+  const value = useMemo(() => ({ data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData }), [data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData])
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }
 

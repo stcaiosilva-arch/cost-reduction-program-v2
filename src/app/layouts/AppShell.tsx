@@ -52,7 +52,7 @@ export function AppShell() {
 
   const renderSidebar = (mobile = false) => <aside className={`app-sidebar ${collapsed && !mobile ? 'collapsed' : ''} ${mobile ? 'mobile' : ''}`}>
     <div className="sidebar-brand">
-      <img src="/hyundai-logo.png" alt="Hyundai"/>
+      <img src="/crp-logo-blue.png" alt="Cost Reduction Program"/>
       <div><strong>Cost Reduction</strong><span>Production Control</span></div>
       {mobile
         ? <button className="sidebar-toggle" aria-label="Fechar navegação" onClick={() => setMobileOpen(false)}><X size={20}/></button>

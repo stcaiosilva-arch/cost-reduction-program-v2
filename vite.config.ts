@@ -9,18 +9,24 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['brand-mark.svg'],
+      includeAssets: [
+        'favicon-32x32.png',
+        'apple-touch-icon.png',
+        'crp-logo-blue.png',
+        'crp-logo-white.png',
+      ],
       manifest: {
         name: 'Cost Reduction Program',
         short_name: 'CR Program',
+        lang: 'pt-BR',
         description: 'Gestão do Cost Reduction Program — Production Control',
         theme_color: '#002c5f',
         background_color: '#f3f6fa',
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: '/pwa-192x192.svg', sizes: '192x192', type: 'image/svg+xml' },
-          { src: '/pwa-512x512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ]
       }
     })

@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { autoMapColumns, createImportTemplate, normalizeImport } from './workbook'
+import type { ImportSheet, ImportSheetMapping } from '../../types/domain'
+
+describe('import workbook', () => {
+  it('maps standard idea columns and counts normalized rows', () => {
+    const sheet: ImportSheet = { name: 'Ideias', headers: ['code','title','category','idea_type','squad_code','owner_name'], rows: [{ code:'CR-2026-0001',title:'Reduzir custo',category:'Processo',idea_type:'Process',squad_code:'S01',owner_name:'Ana' }] }
+    const mapping: ImportSheetMapping = { sheetName:'Ideias',domain:'ideas',columns:autoMapColumns(sheet.headers,'ideas') }
+    const result=normalizeImport([sheet],[mapping])
+    expect(result.issues).toEqual([])
+    expect(result.payload.ideas).toHaveLength(1)
+    expect(result.payload.ideas[0]).toMatchObject({code:'CR-2026-0001',idea_type:'Process',squad_code:'S01'})
+  })
+
+  it('blocks duplicated keys and missing required values', () => {
+    const sheet: ImportSheet = { name:'Departamentos',headers:['code','name'],rows:[{code:'PC',name:'Production Control'},{code:'PC',name:''}] }
+    const mapping: ImportSheetMapping = { sheetName:'Departamentos',domain:'departments',columns:autoMapColumns(sheet.headers,'departments') }
+    const result=normalizeImport([sheet],[mapping])
+    expect(result.issues.filter((issue)=>issue.severity==='error')).toHaveLength(2)
+  })
+
+  it('generates the official XLSX template', async () => {
+    const template=await createImportTemplate()
+    expect(template.type).toContain('spreadsheetml')
+    expect(template.size).toBeGreaterThan(1000)
+  }, 15000)
+})

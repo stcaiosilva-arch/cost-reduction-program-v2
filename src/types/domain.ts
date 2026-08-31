@@ -237,6 +237,7 @@ export interface ImportCommitRequest {
   fileHash: string
   payload: ProgramImportPayload
   warningsAccepted: boolean
+  warningCount?: number
 }
 
 export interface ImportJob {

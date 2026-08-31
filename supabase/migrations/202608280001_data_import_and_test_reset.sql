@@ -82,7 +82,7 @@ declare
   updates jsonb;
   counts jsonb;
 begin
-  if (select public.current_user_role()) not in ('ADMIN', 'PRODUCTION_CONTROL') then
+  if coalesce((select public.current_user_role())::text, '') not in ('ADMIN', 'PRODUCTION_CONTROL') then
     raise exception 'Sem permissão para importar dados.' using errcode = '42501';
   end if;
   if jsonb_typeof(payload) <> 'object' then raise exception 'Payload de importação inválido.'; end if;
@@ -227,7 +227,7 @@ create or replace function public.record_import_failure(file_name text,file_hash
 returns uuid language plpgsql security invoker set search_path='' as $$
 declare job_id uuid;
 begin
-  if (select public.current_user_role()) not in ('ADMIN','PRODUCTION_CONTROL') then raise exception 'Sem permissão.' using errcode='42501'; end if;
+  if coalesce((select public.current_user_role())::text, '') not in ('ADMIN','PRODUCTION_CONTROL') then raise exception 'Sem permissão.' using errcode='42501'; end if;
   insert into public.import_jobs(file_name,file_hash,status,total_rows,error_message,created_by,created_by_name,completed_at)
   values(left(file_name,255),file_hash,'failed',least(greatest(total_rows,0),5000),left(error_message,2000),(select auth.uid()),(select name from public.profiles where id=(select auth.uid())),now()) returning id into job_id;
   return job_id;
@@ -237,7 +237,7 @@ create or replace function public.preview_test_data_reset()
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare enabled boolean;
 begin
-  if (select public.current_user_role()) <> 'ADMIN' then raise exception 'Somente administradores podem limpar dados.' using errcode='42501'; end if;
+  if (select public.current_user_role()) is distinct from 'ADMIN' then raise exception 'Somente administradores podem limpar dados.' using errcode='42501'; end if;
   select coalesce((value->>'allow_test_reset')::boolean,false) into enabled from public.app_settings where key='environment';
   return jsonb_build_object('enabled',enabled,'counts',jsonb_build_object(
     'ideas',(select count(*) from public.ideas),'meetings',(select count(*) from public.meetings),
@@ -248,13 +248,13 @@ end $$;
 
 create or replace function public.reset_test_data(confirmation text)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare caller uuid := (select auth.uid()); role public.user_role; enabled boolean; paths jsonb; deleted jsonb;
+declare caller uuid := (select auth.uid()); caller_role public.user_role; enabled boolean; paths jsonb; deleted jsonb;
 begin
   if caller is null then raise exception 'Sessão inválida.' using errcode='42501'; end if;
-  select p.role into role from public.profiles p where p.id=caller and p.active=true;
-  if role <> 'ADMIN' then raise exception 'Somente administradores podem limpar dados.' using errcode='42501'; end if;
+  select p.role into caller_role from public.profiles p where p.id=caller and p.active=true;
+  if caller_role is distinct from 'ADMIN' then raise exception 'Somente administradores podem limpar dados.' using errcode='42501'; end if;
   select coalesce((s.value->>'allow_test_reset')::boolean,false) into enabled from public.app_settings s where s.key='environment';
-  if not enabled then raise exception 'A limpeza está desabilitada para este ambiente.' using errcode='42501'; end if;
+  if enabled is distinct from true then raise exception 'A limpeza está desabilitada para este ambiente.' using errcode='42501'; end if;
   if confirmation <> 'LIMPAR DADOS DE TESTE' then raise exception 'Frase de confirmação inválida.'; end if;
 
   select coalesce(jsonb_agg(storage_path) filter(where storage_path is not null),'[]'::jsonb) into paths from public.generated_reports;

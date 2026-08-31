@@ -121,7 +121,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
   ],
 }
 
-const emptyPayload = (): ProgramImportPayload => Object.fromEntries(importDomains.map((domain) => [domain, []])) as ProgramImportPayload
+const emptyPayload = (): ProgramImportPayload => Object.fromEntries(importDomains.map((domain) => [domain, []])) as unknown as ProgramImportPayload
 const comparable = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 const cellText = (value: unknown): string => {
   if (value == null) return ''
@@ -191,7 +191,7 @@ export function autoMapColumns(headers: string[], domain: ImportDomain): Record<
 function normalizeDate(value: string): string | null {
   if (!value) return null
   if (/^\d{4}-\d{2}(-\d{2})?$/.test(value)) return value.length === 7 ? `${value}-01` : value
-  const match = value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)
+  const match = value.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/)
   if (match) return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
   return null
 }

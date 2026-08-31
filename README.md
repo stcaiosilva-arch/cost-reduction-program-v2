@@ -109,6 +109,35 @@ Para restaurar os mocks originais, limpe os dados do site no navegador ou apague
 5. Crie usuários em Authentication e ajuste `profiles.role` conforme a governança.
 6. Configure `.env.local` e altere `VITE_DATA_PROVIDER=supabase`.
 
+### Ativação do importador e reset de testes
+
+Depois de aplicar as migrations, publique a Edge Function usada para limpar banco e Storage:
+
+```bash
+supabase functions deploy reset-test-data
+```
+
+Crie o primeiro usuário em **Authentication > Users**. O trigger cria seu perfil como `VIEWER`; promova apenas o administrador responsável, substituindo o e-mail abaixo:
+
+```sql
+update public.profiles
+set role = 'ADMIN'
+where email = 'seu.email@empresa.com';
+```
+
+O papel `ADMIN` pode importar planilhas e executar **Configurações > Dados e provider > Limpar dados de teste**. `PRODUCTION_CONTROL` pode importar, mas não limpar. O reset remove ideias, savings, MBI, reuniões, ações, notificações, relatórios e histórico de importações, preservando Auth, perfis, departamentos, Squads e membros.
+
+Antes do go-live, desative definitivamente o reset no backend:
+
+```sql
+update public.app_settings
+set value = '{"stage":"production","allow_test_reset":false}'::jsonb,
+    updated_at = now()
+where key = 'environment';
+```
+
+O wizard aceita XLSX e CSV, gera um modelo oficial, permite mapear planilhas externas e mostra quantas linhas serão incluídas ou atualizadas antes da confirmação.
+
 O schema inclui `profiles`, `departments`, `squads`, histórico de membros, ideias, status, comentários, anexos, forecasts, actuals, MBI, reuniões, participantes, ações, notificações, relatórios gerados e auditoria. Os PDFs são armazenados no bucket privado `generated-reports`. As políticas RLS são a barreira real de segurança; as permissões React existem apenas para experiência de usuário.
 
 ### Realtime
@@ -127,7 +156,7 @@ As migrations adicionam à publicação Realtime: `ideas`, `saving_forecasts`, `
 
 ## PWA
 
-O service worker usa atualização automática e o manifest inclui ícones placeholder. Em produção, substitua os SVGs por ativos oficiais aprovados e valide os critérios de instalação no domínio HTTPS.
+O service worker usa atualização automática e o manifest inclui os ícones oficiais do Cost Reduction Program em PNG, com versões de 192 e 512 pixels, favicon e ícone para dispositivos Apple. Valide os critérios de instalação no domínio HTTPS antes da publicação.
 
 ## Deploy GitHub → Vercel
 
