@@ -1,6 +1,6 @@
-import { cacheSnapshot, getCachedSnapshot, getLocalReportFile, getLocalReports, putLocalReport } from '../lib/database/localDb'
+import { cacheSnapshot, deleteLocalIdeaAttachment, getCachedSnapshot, getLocalIdeaAttachmentFile, getLocalIdeaAttachments, getLocalReportFile, getLocalReports, putLocalIdeaAttachment, putLocalReport } from '../lib/database/localDb'
 import { mockSnapshot } from '../mocks/data'
-import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ReportFilterRequest } from '../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaAttachment, IdeaAttachmentKind, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, ReportFilterRequest } from '../types/domain'
 import type { DataRepository } from './contracts'
 
 let memory: AppSnapshot = structuredClone(mockSnapshot)
@@ -36,6 +36,40 @@ export class MockDataRepository implements DataRepository {
     memory = { ...memory, ideas: memory.ideas.map((idea) => idea.id === id ? updated : idea) }
     void cacheSnapshot(memory).catch(() => undefined)
     return structuredClone(updated)
+  }
+
+  async getIdeaEvidence(ideaId: string): Promise<IdeaEvidence> {
+    const attachments = await getLocalIdeaAttachments(ideaId)
+    const result: IdeaEvidence = {}
+    for (const attachment of attachments.filter((item) => item.kind === 'before' || item.kind === 'after')) {
+      const blob = await getLocalIdeaAttachmentFile(attachment.id)
+      if (blob) result[attachment.kind as 'before' | 'after'] = { ...attachment, previewUrl: URL.createObjectURL(blob) }
+    }
+    return result
+  }
+
+  async saveIdeaEvidence(ideaId: string, changes: IdeaEvidenceChanges): Promise<IdeaEvidence> {
+    const current = await getLocalIdeaAttachments(ideaId)
+    for (const kind of ['before', 'after'] as IdeaAttachmentKind[]) {
+      const change = changes[kind as 'before' | 'after']
+      if (change === undefined) continue
+      const existing = current.find((item) => item.kind === kind)
+      if (change === null) {
+        if (existing) await deleteLocalIdeaAttachment(existing.id)
+        continue
+      }
+      const id = crypto.randomUUID()
+      const attachment: IdeaAttachment = {
+        id, ideaId, kind, fileName: change.name, storagePath: `demo/${ideaId}/${kind}/${id}-${change.name}`,
+        mimeType: change.type, sizeBytes: change.size, createdAt: new Date().toISOString(),
+      }
+      await putLocalIdeaAttachment(attachment, change)
+    }
+    const evidence = await this.getIdeaEvidence(ideaId)
+    const count = Number(Boolean(evidence.before)) + Number(Boolean(evidence.after))
+    memory = { ...memory, ideas: memory.ideas.map((idea) => idea.id === ideaId ? { ...idea, attachments: count } : idea) }
+    void cacheSnapshot(memory).catch(() => undefined)
+    return evidence
   }
 
   async createGeneratedReport(input: { name: string; filters: ReportFilterRequest; generatedBy: string; generatedByName: string }) {

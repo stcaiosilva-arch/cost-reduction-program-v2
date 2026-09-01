@@ -119,6 +119,7 @@ create table public.idea_comments (
 create table public.idea_attachments (
   id uuid primary key default gen_random_uuid(),
   idea_id uuid not null references public.ideas(id) on delete cascade,
+  attachment_kind text not null default 'general' check (attachment_kind in ('before', 'after', 'general')),
   file_name text not null,
   storage_path text not null,
   mime_type text,
@@ -247,6 +248,8 @@ create index ideas_owner_idx on public.ideas(owner_profile_id);
 create index ideas_type_idx on public.ideas(idea_type);
 create index ideas_created_at_idx on public.ideas(created_at desc);
 create index history_idea_date_idx on public.idea_status_history(idea_id, created_at desc);
+create index idea_attachments_idea_idx on public.idea_attachments(idea_id);
+create unique index idea_attachments_evidence_kind_uidx on public.idea_attachments(idea_id, attachment_kind) where attachment_kind in ('before', 'after');
 create index forecast_month_idx on public.saving_forecasts(reference_month);
 create index actual_month_idx on public.saving_actuals(reference_month);
 create index meetings_squad_date_idx on public.meetings(squad_id, meeting_date);
@@ -325,7 +328,10 @@ create policy "authenticated read comments" on public.idea_comments for select t
 create policy "authors add comments" on public.idea_comments for insert to authenticated with check (author_id=auth.uid());
 create policy "authors manage comments" on public.idea_comments for update to authenticated using (author_id=auth.uid()) with check (author_id=auth.uid());
 create policy "authenticated read attachments" on public.idea_attachments for select to authenticated using (true);
-create policy "authorized add attachments" on public.idea_attachments for insert to authenticated with check (uploaded_by=auth.uid() and public.current_user_role()<>'VIEWER');
+create policy "authorized add attachments" on public.idea_attachments for insert to authenticated with check (uploaded_by=(select auth.uid()) and public.current_user_role()<>'VIEWER' and exists(select 1 from public.ideas where ideas.id=idea_attachments.idea_id and (public.can_manage_program() or public.is_squad_member(ideas.squad_id) or ideas.owner_profile_id=(select auth.uid()))));
+create policy "authorized update attachments" on public.idea_attachments for update to authenticated using (exists(select 1 from public.ideas where ideas.id=idea_attachments.idea_id and (public.can_manage_program() or public.is_squad_member(ideas.squad_id) or ideas.owner_profile_id=(select auth.uid())))) with check (uploaded_by=(select auth.uid()) and exists(select 1 from public.ideas where ideas.id=idea_attachments.idea_id and (public.can_manage_program() or public.is_squad_member(ideas.squad_id) or ideas.owner_profile_id=(select auth.uid()))));
+create policy "authorized delete attachments" on public.idea_attachments for delete to authenticated using (exists(select 1 from public.ideas where ideas.id=idea_attachments.idea_id and (public.can_manage_program() or public.is_squad_member(ideas.squad_id) or ideas.owner_profile_id=(select auth.uid()))));
+grant select, insert, update, delete on public.idea_attachments to authenticated;
 
 create policy "authenticated read forecasts" on public.saving_forecasts for select to authenticated using (true);
 create policy "financial managers write forecasts" on public.saving_forecasts for all to authenticated using (public.can_manage_program()) with check (public.can_manage_program());
@@ -394,6 +400,14 @@ on conflict(id) do update set public=false,file_size_limit=excluded.file_size_li
 create policy "authorized download generated report files" on storage.objects for select to authenticated using (bucket_id='generated-reports' and public.can_export_reports());
 create policy "authors upload generated report files" on storage.objects for insert to authenticated with check (bucket_id='generated-reports' and public.can_export_reports() and (storage.foldername(name))[1]=auth.uid()::text);
 create policy "authors clean partial report files" on storage.objects for delete to authenticated using (bucket_id='generated-reports' and ((storage.foldername(name))[1]=auth.uid()::text or public.current_user_role()='ADMIN'));
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('idea-evidence','idea-evidence',false,10485760,array['image/jpeg','image/png','image/webp'])
+on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+
+create policy "authenticated read idea evidence files" on storage.objects for select to authenticated using (bucket_id='idea-evidence');
+create policy "authorized upload idea evidence files" on storage.objects for insert to authenticated with check (bucket_id='idea-evidence' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.ideas where ideas.id::text=(storage.foldername(name))[2] and (public.can_manage_program() or public.is_squad_member(ideas.squad_id) or ideas.owner_profile_id=(select auth.uid()))));
+create policy "authorized delete idea evidence files" on storage.objects for delete to authenticated using (bucket_id='idea-evidence' and exists(select 1 from public.ideas where ideas.id::text=(storage.foldername(name))[2] and (public.can_manage_program() or public.is_squad_member(ideas.squad_id) or ideas.owner_profile_id=(select auth.uid()))));
 
 grant execute on function public.can_export_reports() to authenticated;
 

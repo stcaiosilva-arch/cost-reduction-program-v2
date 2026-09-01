@@ -1,5 +1,5 @@
 import type { DataRepository } from '../repositories/contracts'
-import type { AppSnapshot, DashboardSummary, GeneratedReport, Idea, IdeaDraft, ImportCommitRequest, Profile, ProgramImportPayload, ReportFilterRequest } from '../types/domain'
+import type { AppSnapshot, DashboardSummary, GeneratedReport, Idea, IdeaDraft, IdeaEvidenceChanges, ImportCommitRequest, Profile, ProgramImportPayload, ReportFilterRequest } from '../types/domain'
 import { generateReportPdf, reportLabels } from '../lib/pdf/reportGenerator'
 
 export class DataService {
@@ -8,6 +8,8 @@ export class DataService {
   getSnapshot() { return this.repository.getSnapshot() }
   createIdea(draft: IdeaDraft) { return this.repository.createIdea(draft) }
   updateIdea(id: string, changes: Partial<Idea>) { return this.repository.updateIdea(id, changes) }
+  getIdeaEvidence(ideaId: string) { return this.repository.getIdeaEvidence(ideaId) }
+  saveIdeaEvidence(ideaId: string, changes: IdeaEvidenceChanges) { return this.repository.saveIdeaEvidence(ideaId, changes) }
   async listGeneratedReports() { return (await this.repository.getSnapshot()).generatedReports }
   async generateReport(data: AppSnapshot, filters: ReportFilterRequest, profile: Profile) {
     const date = new Date().toISOString().slice(0, 10)

@@ -7,7 +7,6 @@ Aplicação corporativa para gestão do programa de redução de custos da Hyund
 - Login com Supabase Auth e entrada automática em modo demo quando as credenciais não existem.
 - Dashboard executivo com meta anual de R$ 15 milhões, Forecast, Actual YTD, gap, status de ideias, ranking e ações críticas.
 - Banco mestre com 36 ideias mockadas, filtros, paginação, cadastro, edição, detalhe e histórico.
-- Pipeline Kanban com `dnd-kit` e validação inicial de transições.
 - Oito Squads, composição realista, métricas, ranking, portfólio, reuniões e ações.
 - Acompanhamento de MBI, regras Package/SAP Containers e Parts/EO Approval.
 - MCE com Planned, Real, variação e regra conhecida da janela de 13 meses.

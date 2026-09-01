@@ -52,6 +52,32 @@ export interface StatusHistory {
   note: string
 }
 
+export type IdeaAttachmentKind = 'before' | 'after' | 'general'
+
+export interface IdeaAttachment {
+  id: string
+  ideaId: string
+  kind: IdeaAttachmentKind
+  fileName: string
+  storagePath: string
+  mimeType: string
+  sizeBytes: number
+  createdAt: string
+  previewUrl?: string
+}
+
+export interface IdeaEvidence {
+  before?: IdeaAttachment
+  after?: IdeaAttachment
+}
+
+export type IdeaEvidenceChange = File | null | undefined
+
+export interface IdeaEvidenceChanges {
+  before?: IdeaEvidenceChange
+  after?: IdeaEvidenceChange
+}
+
 export interface Idea {
   id: string
   code: string

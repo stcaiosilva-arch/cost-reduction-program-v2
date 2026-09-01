@@ -17,22 +17,29 @@ Deno.serve(async (request) => {
     if (!url || !publishableKey || !secretKey || !authorization) throw new Error('Configuração ou sessão ausente.')
 
     const userClient = createClient(url, publishableKey, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } })
+    const adminClient = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
     const token = authorization.replace(/^Bearer\s+/i, '')
-    const { error: authError } = await userClient.auth.getUser(token)
+    const { data: authData, error: authError } = await userClient.auth.getUser(token)
     if (authError) return Response.json({ error: 'Sessão inválida.' }, { status: 401, headers: corsHeaders })
+    const { data: callerProfile, error: profileError } = await userClient.from('profiles').select('role').eq('id', authData.user.id).single()
+    if (profileError || callerProfile?.role !== 'ADMIN') return Response.json({ error: 'Somente administradores podem limpar dados.' }, { status: 403, headers: corsHeaders })
 
     const body = await request.json() as { confirmation?: string }
+    const { data: evidenceRows, error: evidenceReadError } = await adminClient.from('idea_attachments').select('storage_path')
+    if (evidenceReadError) throw evidenceReadError
     const { data, error } = await userClient.rpc('reset_test_data', { confirmation: body.confirmation ?? '' })
     if (error) return Response.json({ error: error.message }, { status: error.code === '42501' ? 403 : 400, headers: corsHeaders })
 
-    const adminClient = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
-    const paths = Array.isArray(data?.storagePaths) ? data.storagePaths.filter((path: unknown): path is string => typeof path === 'string') : []
+    const reportPaths = Array.isArray(data?.storagePaths) ? data.storagePaths.filter((path: unknown): path is string => typeof path === 'string') : []
+    const evidencePaths = (evidenceRows ?? []).map((row) => row.storage_path).filter((path): path is string => typeof path === 'string')
     const warnings: string[] = []; let removedFiles = 0
-    for (let index = 0; index < paths.length; index += 100) {
-      const batch = paths.slice(index, index + 100)
-      const { data: removed, error: storageError } = await adminClient.storage.from('generated-reports').remove(batch)
-      if (storageError) warnings.push(storageError.message)
-      else removedFiles += removed?.length ?? 0
+    for (const [bucket, paths] of [['generated-reports', reportPaths], ['idea-evidence', evidencePaths]] as const) {
+      for (let index = 0; index < paths.length; index += 100) {
+        const batch = paths.slice(index, index + 100)
+        const { data: removed, error: storageError } = await adminClient.storage.from(bucket).remove(batch)
+        if (storageError) warnings.push(storageError.message)
+        else removedFiles += removed?.length ?? 0
+      }
     }
 
     return Response.json({ deleted: data?.deleted ?? {}, removedFiles, storageWarnings: warnings }, { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })

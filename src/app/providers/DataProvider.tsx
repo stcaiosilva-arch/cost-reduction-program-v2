@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import toast from 'react-hot-toast'
 import { dataService } from '../../services'
-import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, ImportCommitRequest, ImportJob, ImportPreview, Meeting, ProgramAction, ProgramImportPayload, ReportFilterRequest, ResetPreview, ResetResult } from '../../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, ImportCommitRequest, ImportJob, ImportPreview, Meeting, ProgramAction, ProgramImportPayload, ReportFilterRequest, ResetPreview, ResetResult } from '../../types/domain'
 import { useAuth } from './AuthProvider'
 
 interface DataContextValue {
@@ -12,6 +12,8 @@ interface DataContextValue {
   reload: () => Promise<void>
   createIdea: (draft: IdeaDraft) => Promise<Idea>
   updateIdea: (id: string, changes: Partial<Idea>) => Promise<Idea>
+  getIdeaEvidence: (ideaId: string) => Promise<IdeaEvidence>
+  saveIdeaEvidence: (ideaId: string, changes: IdeaEvidenceChanges) => Promise<IdeaEvidence>
   addMeeting: (meeting: Meeting) => void
   updateAction: (id: string, changes: Partial<ProgramAction>) => void
   generateReport: (filters: ReportFilterRequest) => Promise<GeneratedReport>
@@ -49,9 +51,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const updateIdea = useCallback(async (id: string, changes: Partial<Idea>) => {
     const idea = await dataService.updateIdea(id, changes)
-    setData((current) => current ? { ...current, ideas: current.ideas.map((item) => item.id === id ? idea : item) } : current)
+    setData((current) => current ? { ...current, ideas: current.ideas.map((item) => item.id === id ? { ...idea, attachments: item.attachments, comments: item.comments, history: item.history } : item) } : current)
     toast.success('Ideia atualizada.')
     return idea
+  }, [])
+
+  const getIdeaEvidence = useCallback((ideaId: string) => dataService.getIdeaEvidence(ideaId), [])
+
+  const saveIdeaEvidence = useCallback(async (ideaId: string, changes: IdeaEvidenceChanges) => {
+    const evidence = await dataService.saveIdeaEvidence(ideaId, changes)
+    const count = Number(Boolean(evidence.before)) + Number(Boolean(evidence.after))
+    setData((current) => current ? { ...current, ideas: current.ideas.map((item) => item.id === ideaId ? { ...item, attachments: count } : item) } : current)
+    return evidence
   }, [])
 
   const addMeeting = useCallback((meeting: Meeting) => {
@@ -94,7 +105,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return result
   }, [reload])
 
-  const value = useMemo(() => ({ data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData }), [data, loading, error, reload, createIdea, updateIdea, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData])
+  const value = useMemo(() => ({ data, loading, error, reload, createIdea, updateIdea, getIdeaEvidence, saveIdeaEvidence, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData }), [data, loading, error, reload, createIdea, updateIdea, getIdeaEvidence, saveIdeaEvidence, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData])
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }
 
