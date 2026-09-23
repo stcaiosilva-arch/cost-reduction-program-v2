@@ -14,12 +14,14 @@ import { Field, Input, SearchInput, Select, Textarea } from '../../components/fo
 import { DataTable, type Column } from '../../components/tables/DataTable'
 import { useDebounce } from '../../hooks/useDebounce'
 import { hasPermission } from '../../lib/permissions'
+import { buildMbiId, parseMbiId } from '../../lib/mbi'
 import { formatBRL, formatDate } from '../../lib/utils/formatters'
 import type { Idea, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, IdeaStatus, IdeaType } from '../../types/domain'
 import { IdeaPhotoUpload } from './IdeaPhotoUpload'
 
 const statuses: IdeaStatus[] = ['Draft', 'Submitted', 'Under Analysis', 'Validation', 'LI4 Approved', 'LI5 Implemented', 'LI6 Rejected']
 const types: IdeaType[] = ['Package', 'Parts', 'Process']
+const mbiMonths = Array.from({ length: 12 }, (_, index) => ({ value: index + 1, label: new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date(2026, index, 1)) }))
 type IdeaStage = 'Todas' | 'Em andamento' | 'Validação' | 'Aprovadas' | 'Implementadas' | 'Rejeitadas'
 const stages: Array<{ label: IdeaStage; statuses?: IdeaStatus[] }> = [
   { label: 'Todas' },
@@ -41,14 +43,14 @@ export function IdeasPage() {
   const [page, setPage] = useState(1)
   const debounced = useDebounce(query)
   const filtered = useMemo(() => data?.ideas.filter((idea) => {
-    const matchesText = `${idea.code} ${idea.mbiId ?? ''} ${idea.title} ${idea.owner}`.toLowerCase().includes(debounced.toLowerCase())
+    const matchesText = `${idea.mbiId ?? ''} ${idea.title} ${idea.owner}`.toLowerCase().includes(debounced.toLowerCase())
     const stageStatuses = stages.find((item) => item.label === stage)?.statuses
     return matchesText && (!stageStatuses || stageStatuses.includes(idea.status)) && (status === 'Todos' || idea.status === status) && (type === 'Todos' || idea.type === type) && (squad === 'Todos' || idea.squadId === squad)
   }) ?? [], [data, debounced, stage, status, type, squad])
   const pageSize = 10, pages = Math.max(Math.ceil(filtered.length / pageSize), 1)
   const rows = filtered.slice((page - 1) * pageSize, page * pageSize)
   const columns: Column<Idea>[] = [
-    { key: 'idea', header: 'Ideia', render: (idea) => <div><div className="table-primary">{idea.title}</div><div className="table-secondary">{idea.code} · {idea.mbiId ?? 'MBI pendente'}</div></div> },
+    { key: 'idea', header: 'Ideia', render: (idea) => <div><div className="table-primary">{idea.title}</div><div className="table-secondary">{idea.mbiId ?? 'MBI pendente'}</div></div> },
     { key: 'status', header: 'Status', render: (idea) => <Badge dot>{idea.status}</Badge> },
     { key: 'type', header: 'Tipo', render: (idea) => <Badge tone="gray">{idea.type}</Badge> },
     { key: 'squad', header: 'Squad', render: (idea) => data?.squads.find((item) => item.id === idea.squadId)?.name },
@@ -98,7 +100,7 @@ export function IdeaDetailPage() {
   const evidenceCount = Number(Boolean(evidence.before)) + Number(Boolean(evidence.after))
   return <>
     <div className="mb-4 flex justify-between"><Button variant="ghost" onClick={() => navigate('/ideas')}><ArrowLeft size={15}/>Voltar para ideias</Button><Button onClick={() => navigate(`/ideas/${idea.id}/edit`)}><Edit3 size={15}/>Editar ideia</Button></div>
-    <div className="detail-hero"><div className="detail-meta"><Badge>{idea.status}</Badge><Badge tone="gray">{idea.type}</Badge><span className="text-[10px] font-bold text-sky-700">{idea.code}</span>{idea.mbiId && <span className="text-[10px] text-slate-500">· {idea.mbiId}</span>}</div><h1>{idea.title}</h1><p>{idea.description}</p></div>
+    <div className="detail-hero"><div className="detail-meta"><Badge>{idea.status}</Badge><Badge tone="gray">{idea.type}</Badge><span className={`text-[10px] font-bold ${idea.mbiId ? 'text-sky-700' : 'text-amber-700'}`}>{idea.mbiId ?? 'MBI pendente'}</span></div><h1>{idea.title}</h1><p>{idea.description}</p></div>
     {financial}
     <div className="detail-columns"><Card><Tabs active={tab} onChange={setTab} tabs={[
       { id:'overview', label:'Overview', content:overview }, { id:'financial', label:'Saving', content:<><p className="mb-4 text-[11px] text-slate-500">Comparação entre o saving anual planejado e o resultado real informado pelo manager.</p>{financial}</> },
@@ -126,13 +128,23 @@ export function IdeaFormPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
   const existing = data?.ideas.find((item) => item.id === ideaId)
+  const initialMbi = parseMbiId(existing?.mbiId)
   const [draft, setDraft] = useState<IdeaDraft>(() => makeInitialDraft(existing))
+  const [linkMbi, setLinkMbi] = useState(Boolean(existing?.mbiId))
+  const [mbiMonth, setMbiMonth] = useState(initialMbi ? String(initialMbi.month) : '')
+  const [mbiYear, setMbiYear] = useState(initialMbi ? String(initialMbi.year) : String(new Date().getFullYear()))
+  const [mbiNumber, setMbiNumber] = useState(initialMbi ? String(initialMbi.number) : '')
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)
   const [evidenceLoading, setEvidenceLoading] = useState(Boolean(ideaId))
   const [currentEvidence, setCurrentEvidence] = useState<IdeaEvidence>({})
   const [evidenceChanges, setEvidenceChanges] = useState<IdeaEvidenceChanges>({})
-  useEffect(() => { if (existing) setDraft(makeInitialDraft(existing)) }, [existing])
+  useEffect(() => {
+    if (!existing) return
+    const parts = parseMbiId(existing.mbiId)
+    setDraft(makeInitialDraft(existing)); setLinkMbi(Boolean(existing.mbiId))
+    setMbiMonth(parts ? String(parts.month) : ''); setMbiYear(parts ? String(parts.year) : String(new Date().getFullYear())); setMbiNumber(parts ? String(parts.number) : '')
+  }, [existing])
   useEffect(() => {
     if (!data?.squads.length || data.squads.some((item) => item.id === draft.squadId)) return
     const preferredSquad = data.squads.find((item) => item.id === profile?.squadId) ?? data.squads[0]
@@ -150,9 +162,18 @@ export function IdeaFormPage() {
   if (ideaId && !existing) return <ErrorState message="Ideia não encontrada."/>
   const set = <K extends keyof IdeaDraft>(key: K, value: IdeaDraft[K]) => setDraft((current) => ({ ...current, [key]: value }))
   const canEditActualSaving = Boolean(existing && profile && hasPermission(profile.role, 'canEditSavings'))
+  const legacyMbi = Boolean(linkMbi && draft.mbiId && !parseMbiId(draft.mbiId))
+  const currentYear = new Date().getFullYear()
+  const mbiYears = Array.from(new Set([...Array.from({ length: 11 }, (_, index) => currentYear - 5 + index), ...(parseMbiId(existing?.mbiId) ? [parseMbiId(existing?.mbiId)!.year] : [])])).sort((a, b) => a - b)
+  const updateMbi = (month: string, year: string, number: string) => {
+    setMbiMonth(month); setMbiYear(year); setMbiNumber(number)
+    set('mbiId', buildMbiId(Number(month), Number(year), Number(number)))
+  }
   const steps = ['Oportunidade', 'Responsabilidade', 'Saving anual', 'Evidências e revisão']
   const validateStep = (target: number) => {
     if (target === 0 && (!draft.title.trim() || !draft.description.trim())) { toast.error('Preencha o título e a descrição da ideia.'); return false }
+    if (target === 0 && linkMbi && !legacyMbi && !buildMbiId(Number(mbiMonth), Number(mbiYear), Number(mbiNumber))) { toast.error('Preencha mês, ano e número do MBI. O número deve estar entre 1 e 9999.'); return false }
+    if (target === 0 && draft.mbiId && data?.ideas.some((idea) => idea.id !== existing?.id && idea.mbiId === draft.mbiId)) { toast.error('Este MBI já está vinculado a outra ideia.'); return false }
     if (target === 1 && (!draft.owner.trim() || !draft.squadId)) { toast.error('Preencha o squad e o responsável.'); return false }
     return true
   }
@@ -177,13 +198,13 @@ export function IdeaFormPage() {
     finally { setSaving(false) }
   }
   return <>
-    <PageHeader eyebrow={existing ? existing.code : 'Novo registro'} title={existing ? 'Editar ideia' : 'Nova ideia'} description="Cadastre a oportunidade em etapas e documente visualmente o antes e o depois." actions={<Button variant="ghost" onClick={() => navigate(-1)}><ArrowLeft size={15}/>Cancelar</Button>}/>
+    <PageHeader eyebrow={existing ? (existing.mbiId ?? 'MBI pendente') : 'Novo registro'} title={existing ? 'Editar ideia' : 'Nova ideia'} description="Cadastre a oportunidade em etapas e documente visualmente o antes e o depois." actions={<Button variant="ghost" onClick={() => navigate(-1)}><ArrowLeft size={15}/>Cancelar</Button>}/>
     <nav className="idea-wizard-steps" aria-label="Etapas do cadastro">{steps.map((label,index)=><button key={label} type="button" className={index===step?'active':index<step?'complete':''} aria-current={index===step?'step':undefined} disabled={index>step} onClick={()=>setStep(index)}><span>{index<step?<Check size={14}/>:index+1}</span><strong>{label}</strong></button>)}</nav>
     <form onSubmit={(event) => void submit(event)}><Card className="idea-wizard-card">
-      {step===0&&<div className="form-section"><div className="wizard-section-heading"><span>Etapa 1 de 4</span><h3>Identificação e escopo</h3><p>Explique claramente a oportunidade e como ela reduz custos.</p></div><div className="form-grid"><Field label="Título da ideia" required><Input value={draft.title} onChange={(e) => set('title', e.target.value)} placeholder="Ex.: Otimização de embalagem Latch Tailgate"/></Field><Field label="MBI ID"><Input value={draft.mbiId ?? ''} onChange={(e) => set('mbiId', e.target.value || undefined)} placeholder="Será preenchido após o cadastro"/></Field><div className="span-2"><Field label="Descrição" required><Textarea value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder="Descreva a situação, proposta e benefício…"/></Field></div><Field label="Tipo"><Select value={draft.type} onChange={(e) => { const value = e.target.value as IdeaType; set('type', value); set('validation', value === 'Package' ? 'Validação via SAP Containers' : value === 'Parts' ? 'Validação via EO Approval' : 'Validação técnica específica') }}>{types.map((item) => <option key={item}>{item}</option>)}</Select></Field><Field label="Categoria"><Select value={draft.category} onChange={(e) => set('category', e.target.value)}><option>Embalagem</option><option>Logística</option><option>Material</option><option>Processo</option></Select></Field></div></div>}
+      {step===0&&<div className="form-section"><div className="wizard-section-heading"><span>Etapa 1 de 4</span><h3>Identificação e escopo</h3><p>Explique claramente a oportunidade e vincule um MBI já criado no sistema externo.</p></div><div className="form-grid"><Field label="Título da ideia" required><Input value={draft.title} onChange={(e) => set('title', e.target.value)} placeholder="Ex.: Otimização de embalagem Latch Tailgate"/></Field><Field label="Categoria"><Select value={draft.category} onChange={(e) => set('category', e.target.value)}><option>Embalagem</option><option>Logística</option><option>Material</option><option>Processo</option></Select></Field><div className="span-2"><Field label="Descrição" required><Textarea value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder="Descreva a situação, proposta e benefício…"/></Field></div><Field label="Tipo"><Select value={draft.type} onChange={(e) => { const value = e.target.value as IdeaType; set('type', value); set('validation', value === 'Package' ? 'Validação via SAP Containers' : value === 'Parts' ? 'Validação via EO Approval' : 'Validação técnica específica') }}>{types.map((item) => <option key={item}>{item}</option>)}</Select></Field><div className="span-2 rounded-xl border border-slate-200 bg-slate-50 p-4"><label className="flex items-center gap-2 text-xs font-semibold text-slate-700"><input type="checkbox" checked={linkMbi} onChange={(event)=>{const checked=event.target.checked;setLinkMbi(checked);if(!checked)set('mbiId',undefined)}}/>Vincular MBI existente</label>{!linkMbi?<p className="mt-2 text-[10px] font-semibold text-amber-700">MBI pendente — vincule assim que possível.</p>:legacyMbi?<div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[10px] text-amber-800"><strong>MBI legado: {draft.mbiId}</strong><p className="mt-1">Este valor não segue o padrão atual. Você pode manter o vínculo ou corrigi-lo agora.</p><Button className="mt-2" type="button" size="sm" variant="secondary" onClick={()=>{set('mbiId',undefined);setMbiMonth('');setMbiYear(String(currentYear));setMbiNumber('')}}>Corrigir vínculo</Button></div>:<><div className="mt-3 grid gap-3 md:grid-cols-3"><Field label="Mês do MBI" required><Select value={mbiMonth} onChange={(event)=>updateMbi(event.target.value,mbiYear,mbiNumber)}><option value="">Selecione</option>{mbiMonths.map((month)=><option key={month.value} value={month.value}>{month.value} — {month.label}</option>)}</Select></Field><Field label="Ano do MBI" required><Select value={mbiYear} onChange={(event)=>updateMbi(mbiMonth,event.target.value,mbiNumber)}>{mbiYears.map((year)=><option key={year} value={year}>{year}</option>)}</Select></Field><Field label="Número do MBI" required><Input type="number" min="1" max="9999" step="1" value={mbiNumber} onChange={(event)=>updateMbi(mbiMonth,mbiYear,event.target.value)} placeholder="Ex.: 73"/></Field></div><div className="mt-3 rounded-lg bg-white p-3 text-[10px] text-slate-500"><span className="block font-semibold uppercase tracking-wide">Prévia do identificador</span><strong className="mt-1 block text-sm text-sky-800">{buildMbiId(Number(mbiMonth),Number(mbiYear),Number(mbiNumber))??'MBI-mês-ano-0000'}</strong></div></>}</div></div></div>}
       {step===1&&<div className="form-section"><div className="wizard-section-heading"><span>Etapa 2 de 4</span><h3>Responsabilidade</h3><p>Defina o squad e quem conduzirá a ideia.</p></div><div className="form-grid"><Field label="Squad" required><Select value={draft.squadId} onChange={(e) => set('squadId', e.target.value)}>{data?.squads.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Field><Field label="Responsável" required><Input value={draft.owner} onChange={(e) => set('owner', e.target.value)} placeholder="Nome do responsável técnico"/></Field></div></div>}
       {step===2&&<div className="form-section"><div className="wizard-section-heading"><span>Etapa 3 de 4</span><h3>Saving anual</h3><p>{canEditActualSaving?'Compare a estimativa anual com o resultado real já apurado.':'Informe a economia anual estimada para esta ideia.'}</p></div><div className="form-grid"><Field label="Saving anual estimado (R$)"><Input type="number" min="0" value={draft.expectedSaving} onChange={(e) => set('expectedSaving', Number(e.target.value))}/></Field>{canEditActualSaving&&<Field label="Saving real (R$)"><Input type="number" min="0" value={draft.actualSaving} onChange={(e) => set('actualSaving', Number(e.target.value))}/></Field>}</div>{existing&&!canEditActualSaving&&<p className="saving-manager-note">O Saving real é informado posteriormente por um manager.</p>}</div>}
-      {step===3&&<div className="form-section"><div className="wizard-section-heading"><span>Etapa 4 de 4</span><h3>Evidências e revisão</h3><p>As fotos são opcionais. Você poderá completar o “Depois” ao editar a ideia.</p></div>{evidenceLoading?<LoadingState label="Carregando evidências…"/>:<div className="idea-photo-grid"><IdeaPhotoUpload label="Antes" description="Situação atual ou problema identificado" current={currentEvidence.before} value={evidenceChanges.before} onChange={(value)=>setEvidenceChanges((current)=>({...current,before:value}))}/><IdeaPhotoUpload label="Depois" description="Resultado após a implementação" current={currentEvidence.after} value={evidenceChanges.after} disabled={!existing} onChange={(value)=>setEvidenceChanges((current)=>({...current,after:value}))}/></div>}<div className="idea-review"><div><span>Ideia</span><strong>{draft.title}</strong><small>{draft.category} · {draft.type}</small></div><div><span>Responsável</span><strong>{draft.owner}</strong><small>{data?.squads.find((item)=>item.id===draft.squadId)?.name}</small></div><div><span>Saving anual estimado</span><strong>{formatBRL(draft.expectedSaving)}</strong><small>Estimativa anual</small></div></div></div>}
+      {step===3&&<div className="form-section"><div className="wizard-section-heading"><span>Etapa 4 de 4</span><h3>Evidências e revisão</h3><p>As fotos são opcionais. Você poderá completar o “Depois” ao editar a ideia.</p></div>{evidenceLoading?<LoadingState label="Carregando evidências…"/>:<div className="idea-photo-grid"><IdeaPhotoUpload label="Antes" description="Situação atual ou problema identificado" current={currentEvidence.before} value={evidenceChanges.before} onChange={(value)=>setEvidenceChanges((current)=>({...current,before:value}))}/><IdeaPhotoUpload label="Depois" description="Resultado após a implementação" current={currentEvidence.after} value={evidenceChanges.after} disabled={!existing} onChange={(value)=>setEvidenceChanges((current)=>({...current,after:value}))}/></div>}<div className="idea-review"><div><span>Ideia</span><strong>{draft.title}</strong><small>{draft.category} · {draft.type}</small></div><div><span>MBI</span><strong className={draft.mbiId?'':'text-amber-700'}>{draft.mbiId??'MBI pendente'}</strong><small>{draft.mbiId?'Vínculo externo':'Vincule assim que possível'}</small></div><div><span>Responsável</span><strong>{draft.owner}</strong><small>{data?.squads.find((item)=>item.id===draft.squadId)?.name}</small></div><div><span>Saving anual estimado</span><strong>{formatBRL(draft.expectedSaving)}</strong><small>Estimativa anual</small></div></div></div>}
       <div className="idea-wizard-actions"><Button type="button" variant="secondary" onClick={()=>step===0?navigate(-1):setStep((current)=>current-1)}>{step===0?'Cancelar':'Voltar'}</Button>{step<steps.length-1?<Button type="button" onClick={next}>Continuar<ChevronRight size={15}/></Button>:<Button type="submit" disabled={saving}><Save size={15}/>{saving?'Salvando…':existing?'Salvar alterações':'Criar ideia'}</Button>}</div>
     </Card></form>
   </>

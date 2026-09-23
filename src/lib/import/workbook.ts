@@ -1,4 +1,5 @@
 import type { ImportDomain, ImportIssue, ImportRecord, ImportSheet, ImportSheetMapping, ProgramImportPayload } from '../../types/domain'
+import { isCanonicalMbiId } from '../mbi'
 
 export interface ImportFieldDefinition {
   key: string
@@ -39,7 +40,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'joined_at', label: 'Entrada', kind: 'date', aliases: ['data_entrada', 'inicio'] }, common.active,
   ],
   ideas: [
-    { key: 'code', label: 'Código', required: true, aliases: ['codigo', 'idea_code', 'id_ideia'] },
+    { key: 'mbi_id', label: 'MBI ID', required: true, aliases: ['mbi', 'id_mbi'] },
     { key: 'title', label: 'Título', required: true, aliases: ['titulo', 'ideia'] },
     { key: 'description', label: 'Descrição', aliases: ['descricao'] },
     { key: 'category', label: 'Categoria', required: true, aliases: ['categoria'] },
@@ -48,7 +49,6 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
     { key: 'department_code', label: 'Código do Departamento', aliases: ['departamento', 'cod_departamento'] },
     { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
-    { key: 'mbi_id', label: 'MBI ID', aliases: ['mbi'] },
     { key: 'expected_saving', label: 'Saving esperado', kind: 'number', aliases: ['saving_esperado', 'expected'] },
     { key: 'approved_saving', label: 'Saving aprovado', kind: 'number', aliases: ['saving_aprovado', 'approved'] },
     { key: 'forecast_saving', label: 'Saving forecast', kind: 'number', aliases: ['forecast'] },
@@ -63,7 +63,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'tags', label: 'Tags', aliases: ['etiquetas'] },
   ],
   forecasts: [
-    { key: 'idea_code', label: 'Código da Ideia', required: true, aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'idea_mbi_id', label: 'MBI da Ideia', required: true, aliases: ['mbi', 'mbi_ideia'] },
     { key: 'reference_month', label: 'Mês', required: true, kind: 'date', aliases: ['mes', 'competencia'] },
     { key: 'planned_volume', label: 'Volume planejado', kind: 'number', aliases: ['volume_planejado'] },
     { key: 'saving_per_unit', label: 'Saving unitário', kind: 'number', aliases: ['saving_unitario'] },
@@ -72,7 +72,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'source', label: 'Fonte', aliases: ['origem'] },
   ],
   actuals: [
-    { key: 'idea_code', label: 'Código da Ideia', required: true, aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'idea_mbi_id', label: 'MBI da Ideia', required: true, aliases: ['mbi', 'mbi_ideia'] },
     { key: 'reference_month', label: 'Mês', required: true, kind: 'date', aliases: ['mes', 'competencia'] },
     { key: 'actual_volume', label: 'Volume real', kind: 'number', aliases: ['volume_real'] },
     { key: 'saving_per_unit', label: 'Saving unitário', kind: 'number', aliases: ['saving_unitario'] },
@@ -80,7 +80,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'source', label: 'Fonte', aliases: ['origem'] },
   ],
   mbi: [
-    { key: 'idea_code', label: 'Código da Ideia', required: true, aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'idea_mbi_id', label: 'MBI da Ideia', required: true, aliases: ['mbi', 'mbi_ideia'] },
     { key: 'status', label: 'Status', kind: 'list', values: ['Not Started', 'Pending', 'In Progress', 'Registered', 'Validated', 'Issue'] },
     { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
     { key: 'planned_date', label: 'Data planejada', kind: 'date', aliases: ['data_planejada'] },
@@ -111,7 +111,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'description', label: 'Descrição', required: true, aliases: ['descricao', 'acao'] },
     { key: 'origin', label: 'Origem', kind: 'list', values: ['Reunião', 'Ideia', 'Programa', 'MBI', 'MCE'], aliases: ['origem'] },
     { key: 'meeting_key', label: 'ID da Reunião', aliases: ['reuniao', 'meeting_id'] },
-    { key: 'idea_code', label: 'Código da Ideia', aliases: ['ideia', 'codigo_ideia'] },
+    { key: 'idea_mbi_id', label: 'MBI da Ideia', aliases: ['mbi', 'mbi_ideia'] },
     { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
     { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
     { key: 'priority', label: 'Prioridade', kind: 'list', values: ['Baixa', 'Média', 'Alta', 'Crítica'], aliases: ['prioridade'] },
@@ -216,7 +216,7 @@ export function normalizeImport(sheets: ImportSheet[], mappings: ImportSheetMapp
     const sheet = sheets.find((item) => item.name === mapping.sheetName)
     if (!sheet) continue
     const seen = new Set<string>()
-    const keyFields: Partial<Record<ImportDomain, string[]>> = { departments: ['code'], squads: ['code'], members: ['external_key'], ideas: ['code'], forecasts: ['idea_code', 'reference_month'], actuals: ['idea_code', 'reference_month'], mbi: ['idea_code'], meetings: ['external_key'], attendees: ['meeting_key', 'attendee_name'], actions: ['external_key'] }
+    const keyFields: Partial<Record<ImportDomain, string[]>> = { departments: ['code'], squads: ['code'], members: ['external_key'], ideas: ['mbi_id'], forecasts: ['idea_mbi_id', 'reference_month'], actuals: ['idea_mbi_id', 'reference_month'], mbi: ['idea_mbi_id'], meetings: ['external_key'], attendees: ['meeting_key', 'attendee_name'], actions: ['external_key'] }
     sheet.rows.forEach((rawRow, index) => {
       const row: ImportRecord = {}
       for (const field of importFields[mapping.domain as ImportDomain]) {
@@ -226,6 +226,7 @@ export function normalizeImport(sheets: ImportSheet[], mappings: ImportSheetMapp
         if (field.required && (normalized === null || normalized === '')) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} é obrigatório.` })
         else if (raw != null && cellText(raw) && normalized === null) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} possui formato inválido.` })
         else if (field.values && normalized && !field.values.includes(String(normalized))) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} deve ser: ${field.values.join(', ')}.` })
+        else if (['mbi_id', 'idea_mbi_id'].includes(field.key) && normalized && !isCanonicalMbiId(String(normalized))) issues.push({ severity: 'error', domain: mapping.domain as ImportDomain, row: index + 2, field: field.key, message: `${field.label} deve seguir o formato MBI-mês-ano-0000.` })
         if (normalized !== null) row[field.key] = field.key === 'tags' ? String(normalized).split(/[;,]/).map((tag) => tag.trim()).filter(Boolean).join(',') : normalized
       }
       const duplicateKey = (keyFields[mapping.domain as ImportDomain] ?? []).map((key) => row[key]).join('|').toLowerCase()
@@ -247,10 +248,10 @@ export async function createImportTemplate(): Promise<Blob> {
     departments: { code: 'PC', name: 'Production Control', active: true },
     squads: { code: 'S01', name: 'SQUAD 01', annual_target: 1500000, active: true },
     members: { external_key: 'MAT-001', squad_code: 'S01', member_name: 'Nome do membro', department_code: 'PC', member_role: 'Membro', joined_at: '2026-01-01', active: true },
-    ideas: { code: 'CR-2026-0001', title: 'Exemplo de ideia', category: 'Processo', idea_type: 'Process', status: 'Draft', squad_code: 'S01', department_code: 'PC', owner_name: 'Responsável', expected_saving: 10000, priority: 'Média', risk: 'Médio' },
-    forecasts: { idea_code: 'CR-2026-0001', reference_month: '2026-01-01', forecast_value: 1000, source: 'MCE' },
-    actuals: { idea_code: 'CR-2026-0001', reference_month: '2026-01-01', actual_value: 900, source: 'MCE' },
-    mbi: { idea_code: 'CR-2026-0001', status: 'Not Started', owner_name: 'Responsável', planned_date: '2026-02-01', sla_days: 7 },
+    ideas: { mbi_id: 'MBI-1-2026-0001', title: 'Exemplo de ideia', category: 'Processo', idea_type: 'Process', status: 'Draft', squad_code: 'S01', department_code: 'PC', owner_name: 'Responsável', expected_saving: 10000, priority: 'Média', risk: 'Médio' },
+    forecasts: { idea_mbi_id: 'MBI-1-2026-0001', reference_month: '2026-01-01', forecast_value: 1000, source: 'MCE' },
+    actuals: { idea_mbi_id: 'MBI-1-2026-0001', reference_month: '2026-01-01', actual_value: 900, source: 'MCE' },
+    mbi: { idea_mbi_id: 'MBI-1-2026-0001', status: 'Not Started', owner_name: 'Responsável', planned_date: '2026-02-01', sla_days: 7 },
     meetings: { external_key: 'REU-001', title: 'Follow Up', squad_code: 'S01', meeting_type: 'Follow Up', meeting_date: '2026-01-10', start_time: '09:00', status: 'Agendada' },
     attendees: { meeting_key: 'REU-001', attendee_name: 'Nome do participante', attended: true },
     actions: { external_key: 'ACAO-001', description: 'Ação de exemplo', origin: 'Reunião', meeting_key: 'REU-001', squad_code: 'S01', owner_name: 'Responsável', priority: 'Média', status: 'Open', due_date: '2026-01-31' },

@@ -15,11 +15,10 @@ export class MockDataRepository implements DataRepository {
   }
 
   async createIdea(draft: IdeaDraft) {
-    const next = memory.ideas.length + 1
+    if (draft.mbiId && memory.ideas.some((idea) => idea.mbiId === draft.mbiId)) throw new Error('Este MBI já está vinculado a outra ideia.')
     const idea: Idea = {
       ...draft,
       id: `idea-${crypto.randomUUID()}`,
-      code: `CR-2026-${String(next).padStart(3, '0')}`,
       comments: 0,
       attachments: 0,
       history: [{ id: crypto.randomUUID(), status: 'Draft', date: new Date().toISOString().slice(0, 10), author: draft.creator, note: 'Ideia criada no modo demonstração.' }],
@@ -32,6 +31,7 @@ export class MockDataRepository implements DataRepository {
   async updateIdea(id: string, changes: Partial<Idea>) {
     const current = memory.ideas.find((idea) => idea.id === id)
     if (!current) throw new Error('Ideia não encontrada.')
+    if (changes.mbiId && memory.ideas.some((idea) => idea.id !== id && idea.mbiId === changes.mbiId)) throw new Error('Este MBI já está vinculado a outra ideia.')
     const updated = { ...current, ...changes }
     memory = { ...memory, ideas: memory.ideas.map((idea) => idea.id === id ? updated : idea) }
     void cacheSnapshot(memory).catch(() => undefined)

@@ -23,6 +23,11 @@ function savedMappings(): Record<string, Record<string, string>> {
   try { return JSON.parse(localStorage.getItem(MAPPING_KEY) ?? '{}') as Record<string, Record<string, string>> } catch { return {} }
 }
 
+function displayCell(value: unknown) {
+  if (value === null || value === undefined || value === '') return '—'
+  return String(value)
+}
+
 export function DataImportWizard() {
   const { profile } = useAuth()
   const { previewImport, commitImport, listImportHistory, getResetPreview, resetTestData } = useAppData()
@@ -80,7 +85,7 @@ export function DataImportWizard() {
     try{const result=await resetTestData(confirmation);setConfirmation('');setPreview(null);setPayload(null);toast.success(`${Object.values(result.deleted).reduce((sum,value)=>sum+Number(value),0)} registros removidos.`);await refreshAdminData()}catch(reason){toast.error(reason instanceof Error?reason.message:'Falha ao limpar dados.')}finally{setBusy(false)}
   }
 
-  if(!isSupabase)return <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-[11px] text-amber-800"><strong>Wizard disponível no provider Supabase.</strong><p className="mt-1">Configure as credenciais e use <code>VITE_DATA_PROVIDER=supabase</code> para importar e limpar o banco real.</p></div>
+  if(!isSupabase)return <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-[11px] text-amber-800"><strong>Wizard disponível no provider Supabase.</strong><p className="mt-1">Configure <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> e <code>VITE_DATA_PROVIDER=supabase</code> no ambiente de deploy.</p></div>
   if(!canImport)return <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-[11px] text-red-700">Seu perfil não possui permissão para importar dados.</div>
 
   return <div className="space-y-5">
@@ -96,7 +101,7 @@ export function DataImportWizard() {
     {sheets.length>0&&<Card><CardHeader title="2. Mapear abas e colunas" subtitle="O app preenche correspondências conhecidas; ajuste as colunas da sua planilha quando necessário."/>
       <div className="space-y-4">{mappings.map((mapping)=>{const sheet=sheets.find((item)=>item.name===mapping.sheetName)!;return <div key={mapping.sheetName} className="rounded-xl border border-slate-200 p-4">
         <div className="mb-3 flex items-center justify-between gap-3"><div><strong className="text-xs text-slate-700">{mapping.sheetName}</strong><small className="ml-2 text-[10px] text-slate-400">{sheet.rows.length} linhas</small></div><Select value={mapping.domain} onChange={(event)=>changeDomain(mapping.sheetName,event.target.value as ImportDomain|'')}><option value="">Ignorar esta aba</option>{importDomains.map((domain)=><option value={domain} key={domain}>{importDomainLabels[domain]}</option>)}</Select></div>
-        {mapping.domain&&<div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{importFields[mapping.domain].map((field)=><label key={field.key} className="text-[9px] font-semibold text-slate-600"><span className="mb-1 block">{field.label}{field.required?' *':''}</span><Select value={mapping.columns[field.key]??''} onChange={(event)=>changeColumn(mapping.sheetName,field.key,event.target.value)}><option value="">Não mapear</option>{sheet.headers.map((header)=><option value={header} key={header}>{header}</option>)}</Select></label>)}</div>}
+        {mapping.domain&&<><div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{importFields[mapping.domain].map((field)=><label key={field.key} className="text-[9px] font-semibold text-slate-600"><span className="mb-1 block">{field.label}{field.required?' *':''}</span><Select value={mapping.columns[field.key]??''} onChange={(event)=>changeColumn(mapping.sheetName,field.key,event.target.value)}><option value="">Não mapear</option>{sheet.headers.map((header)=><option value={header} key={header}>{header}</option>)}</Select></label>)}</div><details className="mt-4 rounded-lg border border-slate-100 bg-slate-50"><summary className="cursor-pointer px-3 py-2 text-[10px] font-bold text-slate-600">Ver amostra das linhas ({Math.min(sheet.rows.length,5)} de {sheet.rows.length})</summary><div className="overflow-auto border-t border-slate-100"><table className="min-w-full whitespace-nowrap text-left text-[10px]"><thead><tr className="text-slate-400"><th className="p-2">Linha</th>{sheet.headers.map((header)=><th className="p-2" key={header}>{header}</th>)}</tr></thead><tbody>{sheet.rows.slice(0,5).map((row,index)=><tr className="border-t border-slate-100 bg-white" key={index}><td className="p-2 font-bold text-slate-400">{index+2}</td>{sheet.headers.map((header)=><td className="max-w-56 overflow-hidden text-ellipsis p-2 text-slate-600" title={displayCell(row[header])} key={header}>{displayCell(row[header])}</td>)}</tr>)}</tbody></table></div></details></>}
       </div>})}</div>
       <div className="mt-4 flex items-center justify-between"><span className="text-[11px] font-semibold text-slate-600">{totals} linhas selecionadas</span><Button onClick={validate} disabled={busy||totals===0}>{busy?<RefreshCw className="animate-spin" size={15}/>:<CheckCircle2 size={15}/>}Validar e pré-visualizar</Button></div>
     </Card>}

@@ -14,6 +14,7 @@ describe('AppShell', () => {
     localStorage.setItem('crp-sidebar-collapsed', 'true')
     render(<MemoryRouter initialEntries={['/dashboard']}><Routes><Route element={<AppShell/>}><Route path="dashboard" element={<div>Dashboard content</div>}/></Route></Routes></MemoryRouter>)
     expect(screen.getByAltText('Cost Reduction Program')).toHaveAttribute('src', '/crp-logo-blue.png')
+    expect(screen.getByRole('link', { name: 'Importar dados' })).toHaveAttribute('href', '/data-import')
     const sidebar = document.querySelector('.app-sidebar')
     expect(sidebar).toHaveClass('collapsed')
     fireEvent.click(screen.getByLabelText('Expandir navegação'))

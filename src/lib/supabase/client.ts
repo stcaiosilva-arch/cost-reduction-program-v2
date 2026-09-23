@@ -1,12 +1,15 @@
 import { createClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+const publishableKey = (
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  ?? import.meta.env.VITE_SUPABASE_ANON_KEY
+)?.trim()
 const requestedProvider = import.meta.env.VITE_DATA_PROVIDER ?? 'mock'
 
-export const hasSupabaseCredentials = Boolean(url && anonKey)
+export const hasSupabaseCredentials = Boolean(url && publishableKey)
 export const isSupabaseConfigured = requestedProvider === 'supabase' && hasSupabaseCredentials
 
 export const supabase = isSupabaseConfigured
-  ? createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } })
+  ? createClient(url, publishableKey, { auth: { persistSession: true, autoRefreshToken: true } })
   : null

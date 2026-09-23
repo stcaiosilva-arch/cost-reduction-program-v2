@@ -61,14 +61,8 @@ create table public.squad_members (
   constraint squad_member_dates check (left_at is null or left_at >= joined_at)
 );
 
-create sequence public.idea_code_sequence start 1;
-create or replace function public.next_idea_code() returns text language sql as $$
-  select 'CR-' || extract(year from current_date)::text || '-' || lpad(nextval('public.idea_code_sequence')::text, 4, '0');
-$$;
-
 create table public.ideas (
   id uuid primary key default gen_random_uuid(),
-  code text not null unique default public.next_idea_code(),
   mbi_id text unique,
   title text not null,
   description text not null default '',
@@ -96,6 +90,30 @@ create table public.ideas (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create or replace function public.validate_idea_mbi_id()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.mbi_id is not null and (
+    new.mbi_id !~ '^MBI-([1-9]|1[0-2])-[0-9]{4}-[0-9]{4}$'
+    or right(new.mbi_id, 4)::integer not between 1 and 9999
+  ) then
+    raise exception 'MBI inválido: %. Use MBI-mês-ano-0000, com número entre 0001 e 9999.', new.mbi_id
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger validate_idea_mbi_id_before_write
+before insert or update of mbi_id on public.ideas
+for each row execute function public.validate_idea_mbi_id();
+
+revoke execute on function public.validate_idea_mbi_id() from public, anon, authenticated;
 
 create table public.idea_status_history (
   id uuid primary key default gen_random_uuid(),

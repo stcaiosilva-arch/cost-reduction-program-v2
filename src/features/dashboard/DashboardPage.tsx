@@ -33,8 +33,8 @@ export default function DashboardPage() {
   const chartData = range === 'ytd' ? data.monthlySavings.filter((row) => row.monthNumber <= new Date().getMonth() + 1) : data.monthlySavings
   const ranking = [...data.squads].sort((a, b) => b.saving - a.saving)
   const attention = [
-    ...data.ideas.filter((idea) => idea.status === 'Validation').map((idea) => ({ id: `validation-${idea.id}`, title: idea.title, meta: `${idea.code} · validação pendente`, tone: 'amber' as const, to: `/ideas/${idea.id}` })),
-    ...data.ideas.filter((idea) => !idea.mbiId && !['Draft', 'LI6 Rejected'].includes(idea.status)).map((idea) => ({ id: `mbi-${idea.id}`, title: idea.title, meta: `${idea.code} · MBI ausente`, tone: 'red' as const, to: `/ideas/${idea.id}` })),
+    ...data.ideas.filter((idea) => idea.status === 'Validation').map((idea) => ({ id: `validation-${idea.id}`, title: idea.title, meta: `${idea.mbiId ?? 'MBI pendente'} · validação pendente`, tone: 'amber' as const, to: `/ideas/${idea.id}` })),
+    ...data.ideas.filter((idea) => !idea.mbiId && idea.status !== 'LI6 Rejected').map((idea) => ({ id: `mbi-${idea.id}`, title: idea.title, meta: 'MBI pendente · vincule assim que possível', tone: 'red' as const, to: `/ideas/${idea.id}` })),
     ...data.actions.filter((action) => action.status === 'Blocked' || (!['Completed', 'Cancelled'].includes(action.status) && action.dueDate < new Date().toISOString().slice(0, 10))).map((action) => ({ id: `action-${action.id}`, title: action.description, meta: `${action.owner} · vence ${formatShortDate(action.dueDate)}`, tone: 'red' as const, to: '/actions' })),
   ].slice(0, 7)
   const recentIdeas = [...data.ideas].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5)
@@ -66,6 +66,6 @@ export default function DashboardPage() {
         <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={ideaTypes} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={3}>{ideaTypes.map((_entry, index) => <Cell key={index} fill={colors[index]}/>)}</Pie><Tooltip/><Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 10 }}/></PieChart></ResponsiveContainer>
       </ChartCard>
     </div>
-    <Card><CardHeader title="Ideias recentes" subtitle="Últimos registros do banco mestre" action={<Link to="/ideas" className="card-link">Ver todas</Link>}/><div className="recent-ideas">{recentIdeas.map((idea) => <Link to={`/ideas/${idea.id}`} key={idea.id}><span className="recent-idea-icon"><Lightbulb size={15}/></span><div><strong>{idea.title}</strong><small>{idea.code} · {idea.owner}</small></div><Badge>{idea.status}</Badge><b>{formatBRL(idea.expectedSaving, true)}</b></Link>)}</div></Card>
+    <Card><CardHeader title="Ideias recentes" subtitle="Últimos registros do banco mestre" action={<Link to="/ideas" className="card-link">Ver todas</Link>}/><div className="recent-ideas">{recentIdeas.map((idea) => <Link to={`/ideas/${idea.id}`} key={idea.id}><span className="recent-idea-icon"><Lightbulb size={15}/></span><div><strong>{idea.title}</strong><small>{idea.mbiId ?? 'MBI pendente'} · {idea.owner}</small></div><Badge>{idea.status}</Badge><b>{formatBRL(idea.expectedSaving, true)}</b></Link>)}</div></Card>
   </>
 }

@@ -80,7 +80,6 @@ export interface IdeaEvidenceChanges {
 
 export interface Idea {
   id: string
-  code: string
   mbiId?: string
   title: string
   description: string

@@ -4,12 +4,18 @@ import type { ImportSheet, ImportSheetMapping } from '../../types/domain'
 
 describe('import workbook', () => {
   it('maps standard idea columns and counts normalized rows', () => {
-    const sheet: ImportSheet = { name: 'Ideias', headers: ['code','title','category','idea_type','squad_code','owner_name'], rows: [{ code:'CR-2026-0001',title:'Reduzir custo',category:'Processo',idea_type:'Process',squad_code:'S01',owner_name:'Ana' }] }
+    const sheet: ImportSheet = { name: 'Ideias', headers: ['mbi_id','title','category','idea_type','squad_code','owner_name'], rows: [{ mbi_id:'MBI-9-2026-0073',title:'Reduzir custo',category:'Processo',idea_type:'Process',squad_code:'S01',owner_name:'Ana' }] }
     const mapping: ImportSheetMapping = { sheetName:'Ideias',domain:'ideas',columns:autoMapColumns(sheet.headers,'ideas') }
     const result=normalizeImport([sheet],[mapping])
     expect(result.issues).toEqual([])
     expect(result.payload.ideas).toHaveLength(1)
-    expect(result.payload.ideas[0]).toMatchObject({code:'CR-2026-0001',idea_type:'Process',squad_code:'S01'})
+    expect(result.payload.ideas[0]).toMatchObject({mbi_id:'MBI-9-2026-0073',idea_type:'Process',squad_code:'S01'})
+  })
+
+  it('rejects an MBI outside the canonical format', () => {
+    const sheet: ImportSheet = { name: 'Ideias', headers: ['mbi_id','title','category','idea_type','squad_code','owner_name'], rows: [{ mbi_id:'MBI-2026001',title:'Reduzir custo',category:'Processo',idea_type:'Process',squad_code:'S01',owner_name:'Ana' }] }
+    const mapping: ImportSheetMapping = { sheetName:'Ideias',domain:'ideas',columns:autoMapColumns(sheet.headers,'ideas') }
+    expect(normalizeImport([sheet],[mapping]).issues).toEqual(expect.arrayContaining([expect.objectContaining({ field:'mbi_id', severity:'error' })]))
   })
 
   it('blocks duplicated keys and missing required values', () => {

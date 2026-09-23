@@ -35,6 +35,7 @@ describe('IdeaFormPage wizard', () => {
     expect(mocks.toastError).toHaveBeenCalledWith('Preencha o título e a descrição da ideia.')
     fireEvent.change(screen.getByLabelText(/Título da ideia/i), { target: { value: 'Reduzir embalagem' } })
     fireEvent.change(screen.getByLabelText(/Descrição/i), { target: { value: 'Eliminar material desnecessário.' } })
+    expect(screen.getByText(/MBI pendente — vincule assim que possível/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Continuar/i }))
 
     expect(screen.queryByLabelText('Status')).not.toBeInTheDocument()
@@ -56,8 +57,29 @@ describe('IdeaFormPage wizard', () => {
     expect(await screen.findByText('Detalhe criado')).toBeInTheDocument()
   })
 
+  it('monta e envia o MBI a partir de mês, ano e número', async () => {
+    mocks.createIdea.mockResolvedValue({ id: 'idea-created' })
+    render(<MemoryRouter initialEntries={['/ideas/new']}><Routes><Route path="/ideas/new" element={<IdeaFormPage/>}/><Route path="/ideas/:ideaId" element={<div>Detalhe criado</div>}/></Routes></MemoryRouter>)
+
+    fireEvent.change(screen.getByLabelText(/Título da ideia/i), { target: { value: 'Reduzir embalagem' } })
+    fireEvent.change(screen.getByLabelText(/Descrição/i), { target: { value: 'Eliminar material desnecessário.' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: /Vincular MBI existente/i }))
+    fireEvent.change(screen.getByLabelText(/Mês do MBI/i), { target: { value: '9' } })
+    fireEvent.change(screen.getByLabelText(/Ano do MBI/i), { target: { value: '2026' } })
+    fireEvent.change(screen.getByLabelText(/Número do MBI/i), { target: { value: '73' } })
+    expect(screen.getByText('MBI-9-2026-0073')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Continuar/i }))
+    fireEvent.change(screen.getByLabelText(/Responsável/i), { target: { value: 'Ana Silva' } })
+    fireEvent.click(screen.getByRole('button', { name: /Continuar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Continuar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Criar ideia/i }))
+
+    await waitFor(() => expect(mocks.createIdea).toHaveBeenCalledWith(expect.objectContaining({ mbiId: 'MBI-9-2026-0073' })))
+  })
+
   it('permite que um manager informe o Saving real ao editar', async () => {
-    mocks.data.ideas = [{ id:'idea-1',code:'CR-1',title:'Ideia existente',description:'Descrição',category:'Processo',type:'Process',status:'Draft',squadId:'squad-1',department:'Produção',owner:'Ana',creator:'Admin',expectedSaving:1000,approvedSaving:0,forecastSaving:0,actualSaving:600,createdAt:'2026-01-01',plannedImplementation:'2026-12-15',validation:'',priority:'Média',risk:'Médio',tags:[],comments:0,attachments:0,history:[] }]
+    mocks.data.ideas = [{ id:'idea-1',mbiId:'MBI-1-2026-0001',title:'Ideia existente',description:'Descrição',category:'Processo',type:'Process',status:'Draft',squadId:'squad-1',department:'Produção',owner:'Ana',creator:'Admin',expectedSaving:1000,approvedSaving:0,forecastSaving:0,actualSaving:600,createdAt:'2026-01-01',plannedImplementation:'2026-12-15',validation:'',priority:'Média',risk:'Médio',tags:[],comments:0,attachments:0,history:[] }]
     mocks.getIdeaEvidence.mockResolvedValue({})
     render(<MemoryRouter initialEntries={['/ideas/idea-1/edit']}><Routes><Route path="/ideas/:ideaId/edit" element={<IdeaFormPage/>}/></Routes></MemoryRouter>)
 

@@ -71,8 +71,7 @@ export const mockIdeas: Idea[] = ideaTitles.map((title, index) => {
   const createdMonth = (index % 8) + 1
   return {
     id: `idea-${index + 1}`,
-    code: `CR-2026-${String(index + 1).padStart(3, '0')}`,
-    mbiId: index % 4 === 0 ? undefined : `MBI-${2026000 + index + 1}`,
+    mbiId: index % 4 === 0 ? undefined : `MBI-${createdMonth}-2026-${String(index + 1).padStart(4, '0')}`,
     title,
     description: `Oportunidade identificada pelo ${squad.name} para reduzir custos de ${types[index % 3].toLowerCase()} com validação técnica e financeira rastreável.`,
     category: ['Logística', 'Embalagem', 'Material', 'Processo'][index % 4],
@@ -129,7 +128,7 @@ const mockProfiles: Profile[] = [
 ]
 
 const mockNotifications: NotificationItem[] = [
-  { id: 'n1', title: 'Validação pendente', message: 'A ideia CR-2026-018 aguarda EO Approval.', type: 'warning', date: '2026-08-26', read: false },
+  { id: 'n1', title: 'Validação pendente', message: 'A ideia MBI-2-2026-0018 aguarda EO Approval.', type: 'warning', date: '2026-08-26', read: false },
   { id: 'n2', title: 'Saving atualizado', message: 'O Actual de agosto recebeu novos valores.', type: 'success', date: '2026-08-26', read: false },
   { id: 'n3', title: 'Ação próxima do prazo', message: 'Três ações vencem nas próximas 48 horas.', type: 'critical', date: '2026-08-25', read: false },
   { id: 'n4', title: 'Reunião agendada', message: 'Follow Up do SQUAD 06 confirmado.', type: 'info', date: '2026-08-24', read: true },

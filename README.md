@@ -53,7 +53,7 @@ Copie `.env.example` para `.env.local`:
 ```env
 VITE_DATA_PROVIDER=mock
 VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
+VITE_SUPABASE_PUBLISHABLE_KEY=
 VITE_GEMINI_API_KEY=
 ```
 
@@ -61,10 +61,22 @@ VITE_GEMINI_API_KEY=
 | --- | --- |
 | `VITE_DATA_PROVIDER` | `mock` para demonstração; `supabase` para backend real. |
 | `VITE_SUPABASE_URL` | URL pública do projeto Supabase. |
-| `VITE_SUPABASE_ANON_KEY` | Chave anônima pública, protegida pelas políticas RLS. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave publicável do frontend, protegida pelas políticas RLS. A antiga `VITE_SUPABASE_ANON_KEY` continua aceita durante a migração. |
 | `VITE_GEMINI_API_KEY` | Reservada para desenvolvimento futuro. Em produção, use Edge Function/servidor. |
 
-Se `supabase` for solicitado sem URL ou anon key, a fábrica de repositories volta com segurança para `mock` e a interface permanece funcional.
+Se `supabase` for solicitado sem URL ou publishable key, a fábrica de repositories volta com segurança para `mock` e a interface permanece funcional.
+
+### Deploy na Vercel
+
+Em **Project > Settings > Environment Variables**, cadastre as três variáveis abaixo em `Production` e, se desejar testar antes, também em `Preview`:
+
+```env
+VITE_DATA_PROVIDER=supabase
+VITE_SUPABASE_URL=https://SEU_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+A URL e a publishable key ficam no botão **Connect** do projeto Supabase. Depois de salvar as variáveis, faça um novo deploy: o Vite incorpora variáveis `VITE_*` durante o build, então alterar a configuração sem reconstruir a aplicação não atualiza o frontend. Nunca configure uma secret key ou service role key com prefixo `VITE_`.
 
 ## Arquitetura
 
@@ -135,7 +147,7 @@ set value = '{"stage":"production","allow_test_reset":false}'::jsonb,
 where key = 'environment';
 ```
 
-O wizard aceita XLSX e CSV, gera um modelo oficial, permite mapear planilhas externas e mostra quantas linhas serão incluídas ou atualizadas antes da confirmação.
+O wizard fica disponível na página **Importar dados** do menu principal. Ele aceita XLSX e CSV, gera um modelo oficial, permite mapear planilhas externas, mostra uma amostra das linhas lidas e informa quantas serão incluídas ou atualizadas antes da confirmação.
 
 O schema inclui `profiles`, `departments`, `squads`, histórico de membros, ideias, status, comentários, anexos, forecasts, actuals, MBI, reuniões, participantes, ações, notificações, relatórios gerados e auditoria. Os PDFs são armazenados no bucket privado `generated-reports`. As políticas RLS são a barreira real de segurança; as permissões React existem apenas para experiência de usuário.
 

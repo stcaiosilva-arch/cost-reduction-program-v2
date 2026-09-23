@@ -3,7 +3,7 @@
 1. Crie um projeto no Supabase.
 2. Execute, na ordem, os arquivos em `migrations/` pelo SQL Editor ou com `supabase db push`.
 3. Execute `seed.sql` para carregar departamentos, oito Squads e sua composição atual.
-4. Copie `.env.example` para `.env.local`, preencha URL e anon key e altere `VITE_DATA_PROVIDER=supabase`.
+4. Copie `.env.example` para `.env.local`, preencha a URL e a publishable key e altere `VITE_DATA_PROVIDER=supabase`.
 5. Publique a função com `supabase functions deploy reset-test-data`.
 6. Crie o primeiro usuário no Auth e altere seu `profiles.role` para `ADMIN` pelo SQL Editor.
 

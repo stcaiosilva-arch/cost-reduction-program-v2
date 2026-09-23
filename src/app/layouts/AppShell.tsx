@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3, Bell, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck,
   FileBarChart, Home, Lightbulb, LogOut, Menu, PiggyBank, Search, Settings,
-  ShieldCheck, Users, WalletCards, X,
+  ShieldCheck, UploadCloud, Users, WalletCards, X,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '../providers/AuthProvider'
@@ -11,6 +11,7 @@ import { useAppData } from '../providers/DataProvider'
 import { activeProviderName } from '../../repositories'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { OfflineBanner } from '../../components/feedback/States'
+import { hasPermission } from '../../lib/permissions'
 
 const navGroups = [
   { label: 'Programa', items: [
@@ -27,6 +28,7 @@ const navGroups = [
     { to: '/meetings', label: 'Reuniões', icon: Bot },
     { to: '/actions', label: 'Ações', icon: WalletCards },
     { to: '/reports', label: 'Relatórios', icon: FileBarChart },
+    { to: '/data-import', label: 'Importar dados', icon: UploadCloud },
   ] },
 ]
 
@@ -42,7 +44,7 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('crp-sidebar-collapsed') === 'true')
   const unread = data?.notifications.filter((item) => !item.read).length ?? 0
   const matches = useMemo(() => query.length >= 2
-    ? data?.ideas.filter((idea) => `${idea.code} ${idea.mbiId ?? ''} ${idea.title} ${idea.owner}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5) ?? []
+    ? data?.ideas.filter((idea) => `${idea.mbiId ?? ''} ${idea.title} ${idea.owner}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5) ?? []
     : [], [query, data])
 
   const toggleSidebar = () => setCollapsed((current) => {
@@ -61,7 +63,7 @@ export function AppShell() {
     <nav className="sidebar-nav" aria-label="Navegação principal">
       {navGroups.map((group) => <section key={group.label}>
         <span className="sidebar-section-label">{group.label}</span>
-        {group.items.map(({ to, label, icon: Icon }) => {
+        {group.items.filter((item) => item.to !== '/data-import' || Boolean(profile && hasPermission(profile.role, 'canImportData'))).map(({ to, label, icon: Icon }) => {
           const forceActive = (to === '/mce' && location.pathname.startsWith('/mce')) || (to === '/savings' && location.pathname.startsWith('/savings'))
           return <NavLink key={to} to={to} title={collapsed && !mobile ? label : undefined} onClick={() => mobile && setMobileOpen(false)} className={({ isActive }) => isActive || forceActive ? 'active' : ''}>
             <Icon size={19}/><span>{label}</span>
@@ -91,7 +93,7 @@ export function AppShell() {
       <header className="topbar">
         <button className="mobile-trigger" aria-label="Abrir navegação" onClick={() => setMobileOpen(true)}><Menu size={21}/></button>
         <div className="global-search"><Search size={17}/><input aria-label="Busca global" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar ideia, MBI ou responsável…"/>
-          {matches.length > 0 && <div className="search-results">{matches.map((idea) => <button key={idea.id} onClick={() => { navigate(`/ideas/${idea.id}`); setQuery('') }}><span>{idea.code}</span><strong>{idea.title}</strong><small>{idea.owner}</small></button>)}</div>}
+          {matches.length > 0 && <div className="search-results">{matches.map((idea) => <button key={idea.id} onClick={() => { navigate(`/ideas/${idea.id}`); setQuery('') }}><span>{idea.mbiId ?? 'MBI pendente'}</span><strong>{idea.title}</strong><small>{idea.owner}</small></button>)}</div>}
         </div>
         <div className="top-actions">
           <span className={`online-indicator ${online ? 'online' : ''}`}><i/>{online ? 'Online' : 'Offline'}</span>
