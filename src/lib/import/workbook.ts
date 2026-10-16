@@ -1,5 +1,6 @@
 import type { ImportDomain, ImportIssue, ImportRecord, ImportSheet, ImportSheetMapping, ProgramImportPayload } from '../../types/domain'
 import { isCanonicalMbiId } from '../mbi'
+import { IDEA_STATUSES, INITIAL_IDEA_STATUS } from '../ideaStatus'
 
 export interface ImportFieldDefinition {
   key: string
@@ -45,7 +46,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
     { key: 'description', label: 'Descrição', aliases: ['descricao'] },
     { key: 'category', label: 'Categoria', required: true, aliases: ['categoria'] },
     { key: 'idea_type', label: 'Tipo', required: true, kind: 'list', values: ['Package', 'Parts', 'Process'], aliases: ['tipo'] },
-    { key: 'status', label: 'Status', kind: 'list', values: ['Draft', 'Submitted', 'Under Analysis', 'Validation', 'LI4 Approved', 'LI5 Implemented', 'LI6 Rejected'] },
+    { key: 'status', label: 'Status', kind: 'list', values: [...IDEA_STATUSES] },
     { key: 'squad_code', label: 'Código do Squad', required: true, aliases: ['squad', 'cod_squad'] },
     { key: 'department_code', label: 'Código do Departamento', aliases: ['departamento', 'cod_departamento'] },
     { key: 'owner_name', label: 'Responsável', required: true, aliases: ['responsavel', 'owner'] },
@@ -123,7 +124,7 @@ export const importFields: Record<ImportDomain, ImportFieldDefinition[]> = {
 
 const emptyPayload = (): ProgramImportPayload => Object.fromEntries(importDomains.map((domain) => [domain, []])) as unknown as ProgramImportPayload
 const comparable = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
-const cellText = (value: unknown): string => {
+export const cellText = (value: unknown): string => {
   if (value == null) return ''
   if (value instanceof Date) return value.toISOString().slice(0, 10)
   if (typeof value === 'object' && value && 'text' in value) return String((value as { text: unknown }).text)
@@ -131,7 +132,7 @@ const cellText = (value: unknown): string => {
   return String(value).trim()
 }
 
-function parseCsv(text: string): string[][] {
+function parseCsv(text: string, preserveBlank = false): string[][] {
   const delimiter = (text.split(/\r?\n/, 1)[0].match(/;/g)?.length ?? 0) > (text.split(/\r?\n/, 1)[0].match(/,/g)?.length ?? 0) ? ';' : ','
   const rows: string[][] = []; let row: string[] = []; let value = ''; let quoted = false
   for (let index = 0; index < text.length; index += 1) {
@@ -141,35 +142,50 @@ function parseCsv(text: string): string[][] {
     else if (char === delimiter && !quoted) { row.push(value.trim()); value = '' }
     else if ((char === '\n' || char === '\r') && !quoted) {
       if (char === '\r' && text[index + 1] === '\n') index += 1
-      row.push(value.trim()); if (row.some(Boolean)) rows.push(row); row = []; value = ''
+      row.push(value.trim()); if (preserveBlank || row.some(Boolean)) rows.push(row); row = []; value = ''
     } else value += char
   }
   row.push(value.trim()); if (row.some(Boolean)) rows.push(row)
+  if (quoted) throw new Error('CSV inválido: campo entre aspas não foi fechado.')
   return rows
 }
 
-export async function readImportFile(file: File): Promise<ImportSheet[]> {
+export interface ImportMatrix { name: string; rows: unknown[][] }
+// Shared file reader: raw rows retain multi-row headers and physical line numbers.
+export async function readImportMatrices(file: File): Promise<ImportMatrix[]> {
   if (file.size > 15 * 1024 * 1024) throw new Error('O arquivo excede o limite de 15 MB.')
-  if (file.name.toLowerCase().endsWith('.csv')) {
-    const matrix = parseCsv(await file.text())
+  const lowerName = file.name.toLowerCase()
+  if (lowerName.endsWith('.csv')) {
+    const matrix = parseCsv(await file.text(), true)
     if (!matrix.length) throw new Error('CSV vazio.')
-    const headers = matrix[0].map(cellText)
-    return [{ name: file.name.replace(/\.csv$/i, ''), headers, rows: matrix.slice(1).map((values) => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']))) }]
+    return [{ name: file.name.replace(/\.csv$/i, ''), rows: matrix }]
+  }
+  if (!lowerName.endsWith('.xlsx')) throw new Error('Formato não suportado. Selecione um arquivo .xlsx ou .csv.')
+  const buffer = await file.arrayBuffer()
+  const signature = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 4))
+  if (signature.length < 4 || signature[0] !== 0x50 || signature[1] !== 0x4b) {
+    throw new Error('O arquivo não é um XLSX válido. Abra-o no Excel e use “Salvar como” no formato Pasta de Trabalho do Excel (.xlsx), ou exporte-o como CSV.')
   }
   const ExcelJS = await import('exceljs')
   const workbook = new ExcelJS.Workbook()
-  await workbook.xlsx.load(await file.arrayBuffer())
-  return workbook.worksheets.flatMap((worksheet) => {
-    const headerRow = worksheet.getRow(1)
-    const headers = Array.from({ length: headerRow.cellCount }, (_, index) => cellText(headerRow.getCell(index + 1).value))
+  try {
+    await workbook.xlsx.load(buffer)
+  } catch {
+    throw new Error('Não foi possível abrir a planilha. O arquivo pode estar corrompido, protegido por senha ou não ser um XLSX verdadeiro. Salve uma nova cópia como .xlsx ou CSV e tente novamente.')
+  }
+  return workbook.worksheets.map(worksheet => {
+    if (worksheet.rowCount * worksheet.columnCount > 2_000_000) throw new Error('Planilha excede 2 milhões de células. Remova linhas/colunas vazias formatadas ou divida o arquivo.')
+    return { name: worksheet.name, rows: Array.from({length:worksheet.rowCount}, (_,r) => Array.from({length:worksheet.columnCount}, (_,c) => worksheet.getRow(r+1).getCell(c+1).value)) }
+  })
+}
+
+export async function readImportFile(file: File): Promise<ImportSheet[]> {
+  return (await readImportMatrices(file)).flatMap(sheet => {
+    const headers = (sheet.rows[0] ?? []).map(cellText)
     if (!headers.some(Boolean)) return []
-    const rows: Record<string, unknown>[] = []
-    worksheet.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return
-      const item = Object.fromEntries(headers.map((header, index) => [header, row.getCell(index + 1).value]))
-      if (Object.values(item).some((value) => cellText(value))) rows.push(item)
-    })
-    return [{ name: worksheet.name, headers, rows }]
+    const rows = sheet.rows.slice(1).map(values => Object.fromEntries(headers.map((h,i) => [h,values[i] ?? ''])))
+      .filter(row => Object.values(row).some(value => cellText(value)))
+    return [{name:sheet.name,headers,rows}]
   })
 }
 
@@ -248,7 +264,7 @@ export async function createImportTemplate(): Promise<Blob> {
     departments: { code: 'PC', name: 'Production Control', active: true },
     squads: { code: 'S01', name: 'SQUAD 01', annual_target: 1500000, active: true },
     members: { external_key: 'MAT-001', squad_code: 'S01', member_name: 'Nome do membro', department_code: 'PC', member_role: 'Membro', joined_at: '2026-01-01', active: true },
-    ideas: { mbi_id: 'MBI-1-2026-0001', title: 'Exemplo de ideia', category: 'Processo', idea_type: 'Process', status: 'Draft', squad_code: 'S01', department_code: 'PC', owner_name: 'Responsável', expected_saving: 10000, priority: 'Média', risk: 'Médio' },
+    ideas: { mbi_id: 'MBI-1-2026-0001', title: 'Exemplo de ideia', category: 'Processo', idea_type: 'Process', status: INITIAL_IDEA_STATUS, squad_code: 'S01', department_code: 'PC', owner_name: 'Responsável', expected_saving: 10000, priority: 'Média', risk: 'Médio' },
     forecasts: { idea_mbi_id: 'MBI-1-2026-0001', reference_month: '2026-01-01', forecast_value: 1000, source: 'MCE' },
     actuals: { idea_mbi_id: 'MBI-1-2026-0001', reference_month: '2026-01-01', actual_value: 900, source: 'MCE' },
     mbi: { idea_mbi_id: 'MBI-1-2026-0001', status: 'Not Started', owner_name: 'Responsável', planned_date: '2026-02-01', sla_days: 7 },

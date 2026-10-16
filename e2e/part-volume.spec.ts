@@ -1,0 +1,33 @@
+import { expect,test } from '@playwright/test'
+import { join } from 'node:path'
+test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setItem('crp-demo-session','true'))})
+test('searches PN, shows reference demand and expands audit trail',async({page})=>{
+  await page.goto('/part-volume')
+  await expect(page.getByRole('heading',{name:'Annual Part Volume Calculator'})).toBeVisible()
+  await page.getByLabel('Part Number / P/NO').fill('2827007BE0');await page.getByRole('button',{name:'Search',exact:true}).click()
+  await expect(page.getByTestId('annual-part-volume')).toContainText('13.214')
+  await expect(page.getByText('Confidence: EXACT',{exact:true})).toBeVisible()
+  await page.getByText('How was this calculated?',{exact:true}).click()
+  await expect(page.getByRole('heading',{name:'Application summary · PPL'})).toBeVisible()
+  await expect(page.getByText(/BC4b DOM TGDI 6AT — qty 1/)).toBeVisible()
+  await page.screenshot({path:test.info().outputPath('part-volume.png')})
+})
+test('imports PPL and BP with previews, persists across reload and calculates qty 2',async({page})=>{
+  await page.goto('/part-volume');await page.getByText('Importar PPL / Business Plan',{exact:true}).click()
+  await page.getByLabel('Arquivo XLSX / CSV').setInputFiles(join(process.cwd(),'public/examples/part-volume-ppl.csv'))
+  await page.getByLabel('Linha P/NO',{exact:true}).fill('7');await page.getByLabel('Primeira coluna de configuração (1 = A)').fill('5')
+  await page.getByRole('button',{name:'Gerar preview'}).click();await expect(page.getByRole('heading',{name:'Preview da importação'})).toBeVisible()
+  await page.getByRole('button',{name:'Confirmar importação'}).click();await expect(page.getByRole('heading',{name:'Preview da importação'})).toBeHidden()
+  await page.getByRole('combobox',{name:'Fonte',exact:true}).selectOption('bp')
+  await page.getByLabel('Arquivo XLSX / CSV').setInputFiles(join(process.cwd(),'public/examples/part-volume-bp.csv'));await page.getByLabel('Linha de cabeçalho BP').fill('1')
+  await page.getByRole('button',{name:'Gerar preview'}).click();await page.getByRole('button',{name:'Confirmar importação'}).click()
+  await page.reload();await page.getByLabel('Part Number / P/NO').fill('DEMO-QTY2');await page.getByRole('button',{name:'Search',exact:true}).click()
+  await expect(page.getByTestId('annual-part-volume')).toContainText('26.428')
+})
+test('calculator remains usable on mobile without page overflow',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/part-volume')
+  await page.getByLabel('Part Number / P/NO').fill('2827007BE0');await page.getByRole('button',{name:'Search',exact:true}).click()
+  await expect(page.getByTestId('annual-part-volume')).toContainText('13.214')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)
+  await page.screenshot({path:test.info().outputPath('part-volume-mobile.png')})
+})

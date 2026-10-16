@@ -5,3 +5,8 @@ dist
 *.log
 .DS_Store
 .vite
+test-results/
+playwright-report/
+
+# Raw corporate workbook and authorized source export; bundled directory is versioned.
+/data/

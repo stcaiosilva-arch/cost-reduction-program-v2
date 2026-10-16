@@ -1,11 +1,56 @@
 import type { DataRepository } from '../repositories/contracts'
 import type { AppSnapshot, DashboardSummary, GeneratedReport, Idea, IdeaDraft, IdeaEvidenceChanges, ImportCommitRequest, Profile, ProgramImportPayload, ReportFilterRequest } from '../types/domain'
 import { generateReportPdf, reportLabels } from '../lib/pdf/reportGenerator'
+import { APPROVED_IDEA_STATUS, IMPLEMENTED_IDEA_STATUS, INITIAL_IDEA_STATUS, SAVING_ESTIMATED_IDEA_STATUS } from '../lib/ideaStatus'
+import { mceRepository } from '../repositories/mce.repository'
+import { withMceSnapshot } from '../lib/mce/snapshot'
+import { calculatePartAnnualVolume } from '../lib/part-volume/calculations'
+import { parseVolumeSheet, type VolumeImportOptions } from '../lib/part-volume/workbook'
+import { readImportMatrices, type ImportMatrix } from '../lib/import/workbook'
+import { hasPermission, type Permission } from '../lib/permissions'
+import type { PartVolumeImportPayload, PartVolumeMappingRule } from '../types/part-volume'
 
 export class DataService {
+
+
   constructor(private readonly repository: DataRepository) {}
 
-  getSnapshot() { return this.repository.getSnapshot() }
+  private volumeAuthorize(actor:Profile, permission:Permission) {
+    if(!actor.active || !hasPermission(actor.role,permission))throw new Error('Seu perfil não possui permissão para esta operação.')
+  }
+  getPartVolumeCatalog(actor:Profile) {this.volumeAuthorize(actor,'partVolume.view');return this.repository.getPartVolumeCatalog()}
+  searchPartVolumeParts(query:string,actor:Profile) {this.volumeAuthorize(actor,'partVolume.view');return this.repository.searchPartVolumeParts(query)}
+  async calculatePartAnnualVolume(partId:string,year:number,actor:Profile) {
+    this.volumeAuthorize(actor,'partVolume.view')
+    return calculatePartAnnualVolume(await this.repository.getPartVolumeData(partId,year),year)
+  }
+  readPartVolumeFile(file:File,actor:Profile) {this.volumeAuthorize(actor,'partVolume.manageData');return readImportMatrices(file)}
+  async previewPartVolumeImport(file:File,sheet:ImportMatrix,options:VolumeImportOptions,actor:Profile) {
+    this.volumeAuthorize(actor,options.kind==='ppl'?'partVolume.importPpl':'partVolume.importBusinessPlan')
+    const buffer=await file.arrayBuffer(), optionBytes=new TextEncoder().encode(JSON.stringify({...options,sheet:sheet.name}))
+    const input=new Uint8Array(buffer.byteLength+optionBytes.length);input.set(new Uint8Array(buffer));input.set(optionBytes,buffer.byteLength)
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input))).map(v=>v.toString(16).padStart(2,'0')).join('')
+    const parsed=parseVolumeSheet(sheet,options,{id:crypto.randomUUID(),kind:options.kind,year:options.kind==='bp'?options.year:null,fileName:file.name,fileHash:hash,
+      importedAt:new Date().toISOString(),importedBy:actor.id,rowCount:0,configurationCount:0,applicationCount:0,warnings:[],status:'completed',coverageComplete:options.coverageComplete})
+    const counts=await this.repository.previewPartVolumeImport(parsed.payload)
+    return {...parsed,...counts}
+  }
+  importPartVolume(payload:PartVolumeImportPayload,actor:Profile) {
+    this.volumeAuthorize(actor,payload.job.kind==='ppl'?'partVolume.importPpl':'partVolume.importBusinessPlan')
+    return this.repository.importPartVolume({...payload,job:{...payload.job,importedBy:actor.id}})
+  }
+  savePartVolumeMapping(rule:PartVolumeMappingRule,actor:Profile) {this.volumeAuthorize(actor,'partVolume.manageRules');return this.repository.savePartVolumeMapping(rule)}
+
+  async getSnapshot() {
+    const snapshot=await this.repository.getSnapshot()
+    try {return withMceSnapshot(snapshot,await mceRepository.load())}
+    catch(reason) {
+      // Allow the pre-migration app to open; the MCE workspace reports migration errors explicitly.
+      const code=(reason as {code?:string})?.code
+      if(code==='PGRST202'||code==='42883')return snapshot
+      throw reason
+    }
+  }
   createIdea(draft: IdeaDraft) { return this.repository.createIdea(draft) }
   updateIdea(id: string, changes: Partial<Idea>) { return this.repository.updateIdea(id, changes) }
   getIdeaEvidence(ideaId: string) { return this.repository.getIdeaEvidence(ideaId) }
@@ -36,10 +81,11 @@ export class DataService {
     return {
       target: annualTarget, forecast, actual, achievement: annualTarget ? actual / annualTarget * 100 : 0,
       gap: Math.max(annualTarget - actual, 0), totalIdeas: ideas.length,
-      approved: ideas.filter((idea) => idea.status === 'LI4 Approved').length,
-      implemented: ideas.filter((idea) => idea.status === 'LI5 Implemented').length,
-      rejected: ideas.filter((idea) => idea.status === 'LI6 Rejected').length,
-      pendingValidation: ideas.filter((idea) => idea.status === 'Validation').length,
+      brainstorm: ideas.filter((idea) => idea.status === INITIAL_IDEA_STATUS).length,
+      registered: ideas.filter((idea) => idea.status === 'Registrada (LI2)').length,
+      savingEstimated: ideas.filter((idea) => idea.status === SAVING_ESTIMATED_IDEA_STATUS).length,
+      approved: ideas.filter((idea) => idea.status === APPROVED_IDEA_STATUS).length,
+      implemented: ideas.filter((idea) => idea.status === IMPLEMENTED_IDEA_STATUS).length,
       openActions,
     }
   }

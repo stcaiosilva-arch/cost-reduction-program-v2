@@ -1,6 +1,17 @@
 import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, ImportCommitRequest, ImportJob, ImportPreview, ProgramImportPayload, ReportFilterRequest, ResetPreview, ResetResult } from '../types/domain'
 
-export interface DataRepository {
+import type { PartVolumeCatalog, PartVolumeData, PartVolumeImportJob, PartVolumeImportPayload, PartVolumeMappingRule, PartVolumePart } from '../types/part-volume'
+
+export interface PartVolumeRepository {
+  getPartVolumeCatalog(): Promise<PartVolumeCatalog>
+  searchPartVolumeParts(query: string): Promise<PartVolumePart[]>
+  getPartVolumeData(partId: string, year: number): Promise<PartVolumeData>
+  importPartVolume(payload: PartVolumeImportPayload): Promise<PartVolumeImportJob>
+  previewPartVolumeImport(payload: PartVolumeImportPayload): Promise<{inserts:number;updates:number}>
+  savePartVolumeMapping(rule: PartVolumeMappingRule): Promise<void>
+}
+
+export interface DataRepository extends PartVolumeRepository {
   getSnapshot(): Promise<AppSnapshot>
   createIdea(draft: IdeaDraft): Promise<Idea>
   updateIdea(id: string, changes: Partial<Idea>): Promise<Idea>

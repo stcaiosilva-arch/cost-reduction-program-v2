@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { autoMapColumns, createImportTemplate, normalizeImport } from './workbook'
+import { autoMapColumns, createImportTemplate, normalizeImport, readImportFile } from './workbook'
 import type { ImportSheet, ImportSheetMapping } from '../../types/domain'
 
 describe('import workbook', () => {
@@ -29,5 +29,12 @@ describe('import workbook', () => {
     const template=await createImportTemplate()
     expect(template.type).toContain('spreadsheetml')
     expect(template.size).toBeGreaterThan(1000)
+    const sheets=await readImportFile(new File([template],'modelo.xlsx',{type:template.type}))
+    expect(sheets.map((sheet)=>sheet.name)).toEqual(expect.arrayContaining(['Ideias','Forecast','Actual']))
   }, 15000)
+
+  it('shows a useful error for a file renamed to XLSX', async () => {
+    const file=new File(['isto não é uma planilha'],'dados.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+    await expect(readImportFile(file)).rejects.toThrow('não é um XLSX válido')
+  })
 })

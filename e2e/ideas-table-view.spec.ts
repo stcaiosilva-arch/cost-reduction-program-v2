@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test'
+import { mockIdeas } from '../src/mocks/data'
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('crp-demo-session', 'true'))
+})
+
+test('alterna a tabela, preserva filtros e salva a preferência', async ({ page }) => {
+  await page.goto('/ideas')
+  const mode = page.getByRole('switch', { name: 'Rolagem contínua' })
+  const viewport = page.locator('.ideas-table-card .data-grid-viewport')
+  const nextPage = page.getByRole('button', { name: 'Próxima página', exact: true })
+  await expect(mode).not.toBeChecked()
+  await expect(nextPage).toBeVisible()
+  await nextPage.click()
+  const firstTitle = await page.locator('.core-grid-idea-link span').first().innerText()
+  await mode.check()
+  await expect(nextPage).toHaveCount(0)
+  await expect(viewport).toHaveCSS('height', '900px')
+  await expect(viewport).toHaveCSS('overscroll-behavior-y', 'contain')
+  await expect(page.locator('.data-grid-header')).toHaveCSS('position', 'sticky')
+  await expect(page.locator('.core-grid-idea-link span').first()).not.toHaveText(firstTitle)
+
+  await viewport.evaluate(el => { el.scrollTop = el.scrollHeight })
+  await expect(page.locator('.core-grid-idea-link span').last()).toHaveText(mockIdeas.at(-1)!.title)
+  await viewport.evaluate(el => { el.scrollTop = 0 })
+
+  // A grid-level filter must survive both mode changes.
+  const search = page.getByPlaceholder('Buscar na tabela…')
+  const title = await page.locator('.core-grid-idea-link span').first().innerText()
+  await search.fill(title)
+  await expect(page.locator('.core-grid-idea-link span').first()).toHaveText(title)
+  await mode.uncheck()
+  await expect(search).toHaveValue(title)
+  await expect(page.locator('.core-grid-idea-link span').first()).toHaveText(title)
+  await mode.focus()
+  await page.keyboard.press('Space')
+  await expect(mode).toBeChecked()
+  await expect(search).toHaveValue(title)
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('coreui-data-grid:crp-ideas-grid') ?? '{}').globalFilter)).toBe(title)
+  await page.reload()
+  await expect(mode).toBeChecked()
+  await expect(search).toHaveValue(title)
+  await search.fill('')
+
+  // Scrolling the viewport reaches the final filtered row without moving the page.
+  await expect.poll(() => viewport.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
+  await viewport.evaluate(el => { el.scrollTop = el.scrollHeight })
+  await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await expect(page.locator('.core-grid-idea-link span').last()).toHaveText(mockIdeas.at(-1)!.title)
+  await viewport.hover()
+  const pageScroll = await page.evaluate(() => window.scrollY)
+  await page.mouse.wheel(0, 3000)
+  await page.waitForTimeout(250)
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
+  await page.screenshot({ path: test.info().outputPath('ideas-continuous-desktop.png'), fullPage: true })
+  await mode.uncheck()
+  await expect(nextPage).toBeVisible()
+  await expect(page.locator('.core-grid-idea-link')).toHaveCount(10)
+  await expect(page.locator('.core-grid-idea-link span').first()).toHaveText(title)
+})
+
+test('adapta a rolagem contínua para celular', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/ideas')
+  await page.getByRole('switch', { name: 'Rolagem contínua' }).check()
+  const viewport = page.locator('.ideas-table-card .data-grid-viewport')
+  await expect(viewport).toHaveCSS('height', '633px')
+  await expect(page.locator('.ideas-table-view-switch').getByText('Rolagem contínua')).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('ideas-continuous-mobile.png'), fullPage: true })
+})

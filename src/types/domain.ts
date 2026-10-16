@@ -1,6 +1,6 @@
 export type UserRole = 'ADMIN' | 'PRODUCTION_CONTROL' | 'SQUAD_LEADER' | 'SQUAD_MEMBER' | 'VIEWER'
 export type IdeaType = 'Package' | 'Parts' | 'Process'
-export type IdeaStatus = 'Draft' | 'Submitted' | 'Under Analysis' | 'Validation' | 'LI4 Approved' | 'LI5 Implemented' | 'LI6 Rejected'
+export type IdeaStatus = 'Brainstorm (LI1)' | 'Registrada (LI2)' | 'Com Saving Estimado (LI3)' | 'Aprovadas (LI4)' | 'Implementadas (LI5)'
 export type Priority = 'Baixa' | 'Média' | 'Alta' | 'Crítica'
 export type Risk = 'Baixo' | 'Médio' | 'Alto'
 export type ActionStatus = 'Open' | 'In Progress' | 'Blocked' | 'Completed' | 'Cancelled'
@@ -21,6 +21,7 @@ export interface Profile {
 
 export interface SquadMember {
   id: string
+  profileId?: string
   name: string
   department: string
   role: string
@@ -90,6 +91,9 @@ export interface Idea {
   department: string
   owner: string
   creator: string
+  expectedSavingKnown?: boolean
+  packageRevisionId?: string
+  proposalDetails?: { currentSituation: string; proposedImprovement: string; expectedBenefit: string; application: Record<string,string>; employeeId?:string }
   expectedSaving: number
   approvedSaving: number
   forecastSaving: number
@@ -98,6 +102,9 @@ export interface Idea {
   submittedAt?: string
   plannedImplementation: string
   actualImplementation?: string
+  mceMethod?: import('./mce').MceMethod
+  mceAnnualSaving?: number
+  mceBpAnnualVolume?: number | null
   validation: string
   priority: Priority
   risk: Risk
@@ -203,14 +210,17 @@ export interface DashboardSummary {
   achievement: number
   gap: number
   totalIdeas: number
+  brainstorm: number
+  registered: number
+  savingEstimated: number
   approved: number
   implemented: number
-  rejected: number
-  pendingValidation: number
   openActions: number
 }
 
 export interface AppSnapshot {
+  year?: number
+  mce?: import('./mce').MceState
   profiles: Profile[]
   squads: Squad[]
   ideas: Idea[]

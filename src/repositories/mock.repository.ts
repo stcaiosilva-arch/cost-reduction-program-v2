@@ -1,16 +1,21 @@
-import { cacheSnapshot, deleteLocalIdeaAttachment, getCachedSnapshot, getLocalIdeaAttachmentFile, getLocalIdeaAttachments, getLocalReportFile, getLocalReports, putLocalIdeaAttachment, putLocalReport } from '../lib/database/localDb'
+import { cacheSnapshot, clearAllLocalData, deleteLocalIdeaAttachment, getCachedSnapshot, getLocalIdeaAttachmentFile, getLocalIdeaAttachments, getLocalImportJobs, getLocalImportPayload, getLocalReportFile, getLocalReports, persistLocalImport, putLocalIdeaAttachment, putLocalReport } from '../lib/database/localDb'
+import { buildSnapshotFromImport, mergeImportPayload, previewLocalImport } from '../lib/import/localImport'
+import { INITIAL_IDEA_STATUS } from '../lib/ideaStatus'
 import { mockSnapshot } from '../mocks/data'
-import type { AppSnapshot, GeneratedReport, Idea, IdeaAttachment, IdeaAttachmentKind, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, ReportFilterRequest } from '../types/domain'
+import type { AppSnapshot, GeneratedReport, Idea, IdeaAttachment, IdeaAttachmentKind, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, ImportCommitRequest, ReportFilterRequest } from '../types/domain'
 import type { DataRepository } from './contracts'
+import { LocalPartVolumeRepository } from './part-volume.local'
+import { applyParticipantSquads, listLocalParticipants } from './participants.local'
 
 let memory: AppSnapshot = structuredClone(mockSnapshot)
 
-export class MockDataRepository implements DataRepository {
+export class MockDataRepository extends LocalPartVolumeRepository implements DataRepository {
   async getSnapshot() {
     const cached = await getCachedSnapshot().catch(() => undefined)
     const generatedReports = await getLocalReports().catch(() => [])
-    memory = { ...(cached ?? memory), generatedReports }
-    void cacheSnapshot(memory).catch(() => undefined)
+    const snapshot=cached??memory
+    memory = { ...snapshot, squads:applyParticipantSquads(snapshot.squads,await listLocalParticipants()), generatedReports }
+    await cacheSnapshot(memory).catch(() => undefined)
     return structuredClone(memory)
   }
 
@@ -21,7 +26,7 @@ export class MockDataRepository implements DataRepository {
       id: `idea-${crypto.randomUUID()}`,
       comments: 0,
       attachments: 0,
-      history: [{ id: crypto.randomUUID(), status: 'Draft', date: new Date().toISOString().slice(0, 10), author: draft.creator, note: 'Ideia criada no modo demonstração.' }],
+      history: [{ id: crypto.randomUUID(), status: INITIAL_IDEA_STATUS, date: new Date().toISOString().slice(0, 10), author: draft.creator, note: 'Ideia criada no modo demonstração.' }],
     }
     memory = { ...memory, ideas: [idea, ...memory.ideas] }
     void cacheSnapshot(memory).catch(() => undefined)
@@ -103,10 +108,41 @@ export class MockDataRepository implements DataRepository {
     return file
   }
 
-  private supabaseRequired(): never { throw new Error('Ative o provider Supabase para importar ou limpar dados.') }
-  async previewImport() { return this.supabaseRequired() }
-  async commitImport() { return this.supabaseRequired() }
-  async listImportHistory() { return [] }
-  async getResetPreview() { return { enabled: false, counts: {} } }
-  async resetTestData() { return this.supabaseRequired() }
+  async previewImport(payload: ImportCommitRequest['payload']) {
+    const stored = await getLocalImportPayload().catch(() => undefined)
+    return previewLocalImport(memory, stored, payload)
+  }
+
+  async commitImport(request: ImportCommitRequest) {
+    const stored = await getLocalImportPayload().catch(() => undefined)
+    const preview = previewLocalImport(memory, stored, request.payload)
+    if (preview.issues.some((issue) => issue.severity === 'error')) throw new Error(preview.issues[0].message)
+    const payload = mergeImportPayload(stored, request.payload)
+    const next = buildSnapshotFromImport(memory, payload)
+    const now = new Date().toISOString()
+    const job = {
+      id:crypto.randomUUID(), fileName:request.fileName, fileHash:request.fileHash, status:'completed' as const,
+      totalRows:preview.totalRows, insertedRows:Object.values(preview.inserts).reduce((sum,value)=>sum+value,0),
+      updatedRows:Object.values(preview.updates).reduce((sum,value)=>sum+value,0), warningCount:request.warningCount??0,
+      createdByName:'Production Control Admin', createdAt:now, completedAt:now,
+    }
+    await persistLocalImport(next, payload, job)
+    memory = next
+    return job
+  }
+
+  async listImportHistory() { return getLocalImportJobs() }
+
+  async getResetPreview() {
+    return { enabled:true, counts:{ ideas:memory.ideas.length, squads:memory.squads.length, members:memory.squads.reduce((sum,squad)=>sum+squad.members.length,0), users:memory.profiles.length, savings:memory.monthlySavings.length, mbi:memory.mbi.length, meetings:memory.meetings.length, actions:memory.actions.length, notifications:memory.notifications.length, reports:memory.generatedReports.length, imports:(await getLocalImportJobs().catch(()=>[])).length } }
+  }
+
+  async resetTestData(confirmation: string) {
+    if (confirmation !== 'LIMPAR DADOS DE TESTE') throw new Error('Digite a frase de confirmação corretamente.')
+    const preview = await this.getResetPreview()
+    const blank: AppSnapshot = { profiles:[], squads:[], ideas:[], monthlySavings:[], meetings:[], actions:[], mbi:[], notifications:[], generatedReports:[] }
+    await clearAllLocalData(blank)
+    memory = blank
+    return { deleted:preview.counts, removedFiles:0, storageWarnings:[] }
+  }
 }

@@ -1,11 +1,13 @@
 # Cost Reduction Program V2
 
+O **Annual Part Volume Calculator** está disponível em `/part-volume`. Consulte [arquitetura, importações, regras e ativação do backend](docs/part-volume.md). No modo demo, `28270 07BE0`, BP 2026, retorna **13.214 peças/ano**.
+
 Aplicação corporativa para gestão do programa de redução de custos da Hyundai Motor Brasil — Production Control. A V2 substitui a lógica de protótipo por uma fundação executável, navegável e preparada para Supabase, GitHub e Vercel.
 
 ## O que está incluído
 
 - Login com Supabase Auth e entrada automática em modo demo quando as credenciais não existem.
-- Dashboard executivo com meta anual de R$ 15 milhões, Forecast, Actual YTD, gap, status de ideias, ranking e ações críticas.
+- Dashboard executivo com meta anual consolidada dos Squads, Forecast, Actual YTD, gap, status de ideias, ranking e ações críticas.
 - Banco mestre com 36 ideias mockadas, filtros, paginação, cadastro, edição, detalhe e histórico.
 - Oito Squads, composição realista, métricas, ranking, portfólio, reuniões e ações.
 - Acompanhamento de MBI, regras Package/SAP Containers e Parts/EO Approval.
@@ -32,6 +34,11 @@ Requisito recomendado: Node.js 20 ou superior.
 npm install
 npm run dev
 ```
+
+O servidor de desenvolvimento aceita conexões da rede local. Use o endereço
+`Network` exibido pelo Vite (por exemplo, `http://192.168.1.100:5173`) em um
+dispositivo conectado à mesma rede. Mantenha o terminal aberto enquanto usa o app.
+Se o Windows solicitar acesso à rede, permita o Node.js na rede utilizada.
 
 Abra o endereço exibido pelo Vite e selecione **Entrar como Production Control Admin**. O modo demo não exige senha nem Supabase.
 
@@ -155,14 +162,32 @@ O schema inclui `profiles`, `departments`, `squads`, histórico de membros, idei
 
 As migrations adicionam à publicação Realtime: `ideas`, `saving_forecasts`, `saving_actuals`, `meeting_actions` e `notifications`. Os hooks ficam em `src/lib/realtime/hooks.ts` e devem ser montados apenas nas telas que precisam de atualização ao vivo.
 
+## Operação mensal do MCE
+
+- Cadastre a configuração da ideia com Annual Saving MCE, EPI Date e o método de cálculo: por volume BP ou por valores mensais diretos.
+- No método por volume, importe ou informe os 12 volumes do BP; o sistema calcula o saving por veículo e o Planned de cada competência.
+- No início de cada mês, registre o volume ou saving realizado do mês anterior. Zero realizado é diferente de informação pendente.
+- Revise Planned × Actual, justifique ajustes e exceções, e feche a competência. Competências fechadas só podem ser reabertas com motivo, preservando a revisão e a auditoria.
+- Exporte a matriz anual com PLAN, RESULT e CARRY OVER para conferência ou compartilhamento.
+- Os 12 valores BP são reutilizados por mês calendário no trecho da janela que cai no ano seguinte; essa premissa aparece na revisão do assistente. Carry over já faz parte do PLAN da respectiva competência: não some duas vezes.
+- Registros legados permanecem disponíveis para consulta. Para fechar uma competência com PLAN legado, configure explicitamente as ideias correspondentes; nenhum volume BP é estimado no backfill.
+- Os cálculos usam BRL, taxa por carro com seis casas decimais e snapshots monetários com duas casas. Volumes novos são inteiros não negativos; valores monetários negativos são preservados.
+- Rascunhos incompletos são guardados neste navegador e por usuário; “Salvar rascunho no sistema” persiste as entradas válidas. Apenas `ADMIN` e `PRODUCTION_CONTROL` podem alterar e fechar.
+
+### Verificação do módulo MCE
+
+- `npm run typecheck` e `npm run lint`: contratos e análise estática.
+- `npm test`: cálculos, wizards, importação, persistência local e migration PostgreSQL em PGlite (sem alterar o banco remoto).
+- `npx playwright install chromium --only-shell` e `npm run test:e2e`: fluxo desktop e mobile em navegador isolado, com provider mock. O teste inicia um servidor em `127.0.0.1:4173` ou reutiliza o servidor local nessa porta; use somente um servidor com provider mock para esses testes.
+
 ## Regras de domínio registradas
 
-- Meta anual 2026: R$ 15.000.000.
+- A meta anual consolidada corresponde à soma das metas vigentes dos Squads.
 - Tipos: Package, Parts e Process.
-- Status principais: LI4 Approved, LI5 Implemented e LI6 Rejected.
+- Funil de ideias: Brainstorm (LI1), Registrada (LI2), Com Saving Estimado (LI3), Aprovadas (LI4) e Implementadas (LI5).
 - Package: validação relacionada a SAP Containers.
 - Parts: validação relacionada a EO Approvals.
-- MCE: janela de 13 meses; implementação até o dia 15 começa no mês atual, após o dia 15 começa no mês seguinte.
+- MCE: janela de 13 meses; EPI Date até o dia 10 começa no mês atual, e após o dia 10 começa no mês seguinte.
 - Automação futura deve ocorrer somente depois de entender, mapear, padronizar e simplificar o processo.
 
 ## PWA
@@ -183,6 +208,8 @@ O service worker usa atualização automática e o manifest inclui os ícones of
 ## Preparação para produção
 
 Antes do go-live, valide o mapeamento snake_case ↔ domínio no `SupabaseDataRepository`, complete o bucket privado de anexos, testes automatizados, políticas RLS com usuários de cada perfil, trilha de auditoria por trigger, regras oficiais de Carry Over e as integrações governadas com MBI, MCE e SAP.
+
+A migration do módulo MCE já está incluída no repositório, mas não foi executada remotamente por esta implementação. Antes de habilitar o provider Supabase para o fluxo, aplique as migrations no projeto de destino, valide as políticas RLS com cada perfil e só então publique o frontend correspondente.
 
 ## Segurança
 

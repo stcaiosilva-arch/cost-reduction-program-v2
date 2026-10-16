@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bar, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { AlertCircle, ArrowRight, CircleDollarSign, FilePlus2, Goal, Lightbulb, RefreshCw, Target, TrendingUp } from 'lucide-react'
+import { AlertCircle, ArrowRight, CircleDollarSign, FilePlus2, Goal, LayoutDashboard, Lightbulb, RefreshCw, Target, TrendingUp } from 'lucide-react'
 import { useAppData } from '../../app/providers/DataProvider'
 import { ErrorState, LoadingState } from '../../components/feedback/States'
 import { ChartCard } from '../../components/charts/ChartCard'
@@ -10,6 +10,7 @@ import { KPICard } from '../../components/ui/KPICard'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { formatBRL, formatPercent, formatShortDate } from '../../lib/utils/formatters'
+import { SAVING_ESTIMATED_IDEA_STATUS } from '../../lib/ideaStatus'
 
 const colors = ['#0066b3', '#00aad2', '#5f80a2']
 
@@ -33,20 +34,24 @@ export default function DashboardPage() {
   const chartData = range === 'ytd' ? data.monthlySavings.filter((row) => row.monthNumber <= new Date().getMonth() + 1) : data.monthlySavings
   const ranking = [...data.squads].sort((a, b) => b.saving - a.saving)
   const attention = [
-    ...data.ideas.filter((idea) => idea.status === 'Validation').map((idea) => ({ id: `validation-${idea.id}`, title: idea.title, meta: `${idea.mbiId ?? 'MBI pendente'} · validação pendente`, tone: 'amber' as const, to: `/ideas/${idea.id}` })),
-    ...data.ideas.filter((idea) => !idea.mbiId && idea.status !== 'LI6 Rejected').map((idea) => ({ id: `mbi-${idea.id}`, title: idea.title, meta: 'MBI pendente · vincule assim que possível', tone: 'red' as const, to: `/ideas/${idea.id}` })),
+    ...data.ideas.filter((idea) => idea.status === SAVING_ESTIMATED_IDEA_STATUS).map((idea) => ({ id: `validation-${idea.id}`, title: idea.title, meta: `${idea.mbiId ?? 'MBI pendente'} · saving estimado aguardando aprovação`, tone: 'amber' as const, to: `/ideas/${idea.id}` })),
+    ...data.ideas.filter((idea) => !idea.mbiId).map((idea) => ({ id: `mbi-${idea.id}`, title: idea.title, meta: 'MBI pendente · vincule assim que possível', tone: 'red' as const, to: `/ideas/${idea.id}` })),
     ...data.actions.filter((action) => action.status === 'Blocked' || (!['Completed', 'Cancelled'].includes(action.status) && action.dueDate < new Date().toISOString().slice(0, 10))).map((action) => ({ id: `action-${action.id}`, title: action.description, meta: `${action.owner} · vence ${formatShortDate(action.dueDate)}`, tone: 'red' as const, to: '/actions' })),
   ].slice(0, 7)
   const recentIdeas = [...data.ideas].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5)
 
   return <>
-    <div className="page-header"><div><span className="eyebrow">Visão executiva · 2026</span><h1>Cost Reduction Overview</h1><p>Acompanhe savings, portfólio e pontos que exigem decisão.</p></div><div className="page-actions">
+    <div className="page-header"><div><span className="eyebrow">Visão executiva · {data.year??new Date().getFullYear()}</span><h1>Cost Reduction Overview</h1><p>Acompanhe savings, portfólio e pontos que exigem decisão.</p></div><div className="page-actions">
       <select className="input dashboard-range" aria-label="Período do dashboard" value={range} onChange={(event) => setRange(event.target.value as 'ytd' | 'year')}><option value="ytd">Ano até o momento</option><option value="year">Ano completo</option></select>
-      <Button variant="secondary" onClick={() => void reload()}><RefreshCw size={15}/>Atualizar</Button><Button onClick={() => navigate('/ideas/new')}><FilePlus2 size={15}/>Nova ideia</Button>
+      <Button variant="secondary" onClick={() => void reload()}><RefreshCw size={15}/>Atualizar</Button><Button variant="secondary" onClick={() => {
+        const request = document.documentElement.requestFullscreen?.()
+        if (request) void request.catch(() => undefined)
+        navigate('/dashboard/immersive')
+      }}><LayoutDashboard size={15}/>Modo dashboard</Button><Button onClick={() => navigate('/ideas/new')}><FilePlus2 size={15}/>Nova ideia</Button>
     </div></div>
     <div className="kpi-grid executive-kpis">
-      <KPICard label="Saving Target" value={formatBRL(metrics.target, true)} hint="meta anual 2026" icon={Target}/>
-      <KPICard label="Saving Forecast" value={formatBRL(metrics.forecast, true)} hint={`${formatPercent(metrics.forecast / metrics.target * 100)} da meta`} icon={TrendingUp} tone="blue"/>
+      <KPICard label="Saving Target" value={formatBRL(metrics.target, true)} hint={`meta anual ${data.year??new Date().getFullYear()}`} icon={Target}/>
+      <KPICard label="Saving Forecast" value={formatBRL(metrics.forecast, true)} hint={`${formatPercent(metrics.target ? metrics.forecast / metrics.target * 100 : 0)} da meta`} icon={TrendingUp} tone="blue"/>
       <KPICard label="Saving Actual YTD" value={formatBRL(metrics.actual, true)} hint="resultado acumulado" icon={CircleDollarSign} tone="green"/>
       <KPICard label="Gap do Forecast" value={formatBRL(metrics.gap, true)} hint="para a meta anual" icon={Goal} tone={metrics.gap > 0 ? 'amber' : 'green'}/>
     </div>

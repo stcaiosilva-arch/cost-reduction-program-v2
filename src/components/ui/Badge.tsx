@@ -1,8 +1,8 @@
 import { cn } from '../../lib/utils/formatters'
 
 const toneByStatus: Record<string, string> = {
-  'LI5 Implemented': 'green', 'LI4 Approved': 'blue', 'LI6 Rejected': 'red', Rejected: 'red', Validation: 'amber',
-  Draft: 'gray', Submitted: 'purple', 'Under Analysis': 'cyan', Completed: 'green', Concluída: 'green', Validated: 'green',
+  'Brainstorm (LI1)': 'gray', 'Registrada (LI2)': 'purple', 'Com Saving Estimado (LI3)': 'cyan', 'Aprovadas (LI4)': 'blue', 'Implementadas (LI5)': 'green',
+  Rejected: 'red', Validation: 'amber', Completed: 'green', Concluída: 'green', Validated: 'green',
   Open: 'blue', 'In Progress': 'cyan', Blocked: 'red', Cancelled: 'gray', Pending: 'amber', Issue: 'red', Registered: 'blue',
   Agendada: 'blue', Crítica: 'red', Alta: 'amber', Média: 'blue', Baixa: 'gray',
 }

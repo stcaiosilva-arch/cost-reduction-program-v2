@@ -41,6 +41,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => { void reload() }, [reload])
+  useEffect(() => {
+    const refresh=()=>{void dataService.getSnapshot().then(setData).catch(reason=>setError(reason instanceof Error?reason.message:'Falha ao atualizar os resultados MCE.'))}
+    window.addEventListener('mce-updated',refresh)
+    window.addEventListener('participants-updated',refresh)
+    return()=>{window.removeEventListener('mce-updated',refresh);window.removeEventListener('participants-updated',refresh)}
+  },[])
 
   const createIdea = useCallback(async (draft: IdeaDraft) => {
     const idea = await dataService.createIdea(draft)
@@ -101,7 +107,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const resetTestData = useCallback(async (confirmation: string) => {
     const result = await dataService.resetTestData(confirmation)
     await reload()
-    toast.success('Dados de teste removidos do Supabase.')
+    toast.success('Dados de teste removidos.')
     return result
   }, [reload])
 

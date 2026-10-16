@@ -12,6 +12,18 @@ export const reportLabels: Record<ReportType, string> = {
   actions: 'Central de Ações',
 }
 
+export function reportYear(data: AppSnapshot, now = new Date()): number {
+  return data.year ?? now.getFullYear()
+}
+
+export function monthlyRowsForPeriod(data: AppSnapshot, filters: Pick<ReportFilterRequest, 'dateFrom' | 'dateTo'>) {
+  const year = reportYear(data)
+  return data.monthlySavings.filter((month) => {
+    const key = `${year}-${String(month.monthNumber).padStart(2, '0')}-01`
+    return (!filters.dateFrom || key >= filters.dateFrom) && (!filters.dateTo || key <= filters.dateTo)
+  })
+}
+
 function createDocument(title: string, filters: ReportFilterRequest) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
   doc.setFillColor(0, 44, 95)
@@ -44,10 +56,7 @@ function finish(doc: jsPDF, type: ReportType): GeneratedPdf {
 export function generateReportPdf(data: AppSnapshot, filters: ReportFilterRequest): GeneratedPdf {
   const doc = createDocument(reportLabels[filters.type], filters)
   if (filters.type === 'executive-summary') {
-    const selectedMonths = data.monthlySavings.filter((month) => {
-      const key = `2026-${String(month.monthNumber).padStart(2, '0')}-01`
-      return (!filters.dateFrom || key >= filters.dateFrom) && (!filters.dateTo || key <= filters.dateTo)
-    })
+    const selectedMonths = monthlyRowsForPeriod(data, filters)
     const target = selectedMonths.reduce((sum, month) => sum + month.target, 0)
     const forecast = selectedMonths.reduce((sum, month) => sum + month.forecast, 0)
     const actual = selectedMonths.reduce((sum, month) => sum + month.actual, 0)
@@ -60,7 +69,7 @@ export function generateReportPdf(data: AppSnapshot, filters: ReportFilterReques
     autoTable(doc, { startY: 48, head: [['MBI', 'Ideia', 'Status', 'Tipo', 'Squad', 'Responsável', 'Saving esperado', 'Implementação']], body: rows.map((idea) => [idea.mbiId ?? 'MBI pendente', idea.title, idea.status, idea.type, data.squads.find((squad) => squad.id === idea.squadId)?.name ?? '-', idea.owner, formatBRL(idea.expectedSaving), formatDate(idea.plannedImplementation)]), styles: { fontSize: 7, cellPadding: 2.4 }, headStyles: { fillColor: [0, 102, 179] }, columnStyles: { 1: { cellWidth: 56 }, 5: { cellWidth: 42 } } })
   }
   if (filters.type === 'saving-mce') {
-    const rows = data.monthlySavings.filter((month) => { const key = `2026-${String(month.monthNumber).padStart(2, '0')}-01`; return (!filters.dateFrom || key >= filters.dateFrom) && (!filters.dateTo || key <= filters.dateTo) })
+    const rows = monthlyRowsForPeriod(data, filters)
     autoTable(doc, { startY: 48, head: [['Mês', 'Target', 'Expected', 'Forecast', 'Actual', 'Variação F × A', 'Target acumulado', 'Actual acumulado']], body: rows.map((month) => [month.month, formatBRL(month.target), formatBRL(month.expected), formatBRL(month.forecast), formatBRL(month.actual), formatBRL(month.actual - month.forecast), formatBRL(month.cumulativeTarget), formatBRL(month.cumulativeActual)]), styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [0, 102, 179] }, alternateRowStyles: { fillColor: [244, 248, 251] } })
   }
   if (filters.type === 'actions') {

@@ -8,7 +8,7 @@ create extension if not exists "pgcrypto";
 
 create type public.user_role as enum ('ADMIN','PRODUCTION_CONTROL','SQUAD_LEADER','SQUAD_MEMBER','VIEWER');
 create type public.idea_type as enum ('Package','Parts','Process');
-create type public.idea_status as enum ('Draft','Submitted','Under Analysis','Validation','LI4 Approved','LI5 Implemented','LI6 Rejected');
+create type public.idea_status as enum ('Brainstorm (LI1)','Registrada (LI2)','Com Saving Estimado (LI3)','Aprovadas (LI4)','Implementadas (LI5)');
 create type public.priority_level as enum ('Baixa','MÃ©dia','Alta','CrÃ­tica');
 create type public.risk_level as enum ('Baixo','MÃ©dio','Alto');
 create type public.mbi_status as enum ('Not Started','Pending','In Progress','Registered','Validated','Issue');
@@ -68,7 +68,7 @@ create table public.ideas (
   description text not null default '',
   category text not null,
   idea_type public.idea_type not null,
-  status public.idea_status not null default 'Draft',
+  status public.idea_status not null default 'Brainstorm (LI1)',
   squad_id uuid not null references public.squads(id) on delete restrict,
   department_id uuid references public.departments(id) on delete set null,
   department_name text,

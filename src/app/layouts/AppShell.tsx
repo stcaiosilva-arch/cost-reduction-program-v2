@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3, Bell, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck,
   FileBarChart, Home, Lightbulb, LogOut, Menu, PiggyBank, Search, Settings,
-  ShieldCheck, UploadCloud, Users, WalletCards, X,
+  Plus, ShieldCheck, UploadCloud, Users, WalletCards, X, FlaskConical, Calculator, Package,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '../providers/AuthProvider'
@@ -17,12 +17,15 @@ const navGroups = [
   { label: 'Programa', items: [
     { to: '/dashboard', label: 'Dashboard', icon: Home },
     { to: '/ideas', label: 'Ideias', icon: Lightbulb },
+    { to: '/package-studio', label: 'Package Studio', icon: Package },
+    { to: '/ideas-lab', label: 'Ideias Lab · Teste', icon: FlaskConical },
     { to: '/squads', label: 'Squads', icon: Users },
     { to: '/mbi', label: 'MBI', icon: ClipboardCheck },
   ] },
   { label: 'Financeiro', items: [
     { to: '/mce', label: 'MCE', icon: BarChart3 },
     { to: '/savings', label: 'Savings', icon: PiggyBank },
+    { to: '/part-volume', label: 'Part Volume Calculator', icon: Calculator },
   ] },
   { label: 'Governança', items: [
     { to: '/meetings', label: 'Reuniões', icon: Bot },
@@ -43,6 +46,9 @@ export function AppShell() {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('crp-sidebar-collapsed') === 'true')
   const unread = data?.notifications.filter((item) => !item.read).length ?? 0
+  const firstName = profile?.name.split(' ')[0] ?? ''
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'
   const matches = useMemo(() => query.length >= 2
     ? data?.ideas.filter((idea) => `${idea.mbiId ?? ''} ${idea.title} ${idea.owner}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5) ?? []
     : [], [query, data])
@@ -63,7 +69,7 @@ export function AppShell() {
     <nav className="sidebar-nav" aria-label="Navegação principal">
       {navGroups.map((group) => <section key={group.label}>
         <span className="sidebar-section-label">{group.label}</span>
-        {group.items.filter((item) => item.to !== '/data-import' || Boolean(profile && hasPermission(profile.role, 'canImportData'))).map(({ to, label, icon: Icon }) => {
+        {group.items.filter((item) => (item.to !== '/data-import' || Boolean(profile && hasPermission(profile.role, 'canImportData'))) && (item.to !== '/part-volume' || Boolean(profile?.active && hasPermission(profile.role, 'partVolume.view')))).map(({ to, label, icon: Icon }) => {
           const forceActive = (to === '/mce' && location.pathname.startsWith('/mce')) || (to === '/savings' && location.pathname.startsWith('/savings'))
           return <NavLink key={to} to={to} title={collapsed && !mobile ? label : undefined} onClick={() => mobile && setMobileOpen(false)} className={({ isActive }) => isActive || forceActive ? 'active' : ''}>
             <Icon size={19}/><span>{label}</span>
@@ -86,16 +92,20 @@ export function AppShell() {
     </div>
   </aside>
 
+  if (location.pathname === '/dashboard/immersive') return <Outlet/>
+
   return <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
     {!online && <OfflineBanner/>}
     {renderSidebar()}
     <div className="app-workspace">
       <header className="topbar">
+        <div className="topbar-greeting"><span>{greeting},</span><strong>{firstName}</strong></div>
         <button className="mobile-trigger" aria-label="Abrir navegação" onClick={() => setMobileOpen(true)}><Menu size={21}/></button>
         <div className="global-search"><Search size={17}/><input aria-label="Busca global" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar ideia, MBI ou responsável…"/>
           {matches.length > 0 && <div className="search-results">{matches.map((idea) => <button key={idea.id} onClick={() => { navigate(`/ideas/${idea.id}`); setQuery('') }}><span>{idea.mbiId ?? 'MBI pendente'}</span><strong>{idea.title}</strong><small>{idea.owner}</small></button>)}</div>}
         </div>
         <div className="top-actions">
+          <button className="topbar-create" onClick={() => navigate('/ideas/new')}><Plus size={16}/>Nova ideia</button>
           <span className={`online-indicator ${online ? 'online' : ''}`}><i/>{online ? 'Online' : 'Offline'}</span>
           <span className={`provider-pill ${activeProviderName}`}>{activeProviderName === 'mock' ? 'Modo demo' : 'Supabase'}</span>
           <button className="icon-button" aria-label="Notificações" onClick={() => navigate('/notifications')}><Bell size={19}/>{unread > 0 && <i>{unread}</i>}</button>

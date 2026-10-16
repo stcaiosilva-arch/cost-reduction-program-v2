@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  server: { host: '0.0.0.0' },
+  // The XLSM worker is discovered on first download. Prebundle its dependencies
+  // up front so Vite does not reload the page in the middle of that download.
+  optimizeDeps: { include: ['jpeg-js', 'fflate', '@noble/hashes/sha2.js'] },
   plugins: [
     react(),
     tailwindcss(),

@@ -1,5 +1,6 @@
 import type { AppSnapshot, Idea, IdeaStatus, IdeaType, Meeting, NotificationItem, Profile, ProgramAction, Squad } from '../types/domain'
 import { monthNames } from '../lib/utils/formatters'
+import { IDEA_STATUSES, IMPLEMENTED_IDEA_STATUS, INITIAL_IDEA_STATUS, isApprovedIdeaStatus } from '../lib/ideaStatus'
 
 const squadPeople = [
   ['Lucas Alfonso Brigatto', 'Felipe Vizentin Maia', 'Lucas Almeida Franco', 'Matheus de Lima Macedo', 'Arthur Locatelli Santurbano'],
@@ -58,16 +59,16 @@ const ideaTitles = [
   'Padronização de pallets entre fornecedores', 'Otimização da sequência de descarga',
   'Conversão de cinta plástica para reutilizável', 'Redução do custo de armazenagem externa',
 ]
-const statuses: IdeaStatus[] = ['Draft', 'Submitted', 'Under Analysis', 'Validation', 'LI4 Approved', 'LI5 Implemented', 'LI6 Rejected']
+const statuses: readonly IdeaStatus[] = IDEA_STATUSES
 const types: IdeaType[] = ['Package', 'Parts', 'Process']
 
 export const mockIdeas: Idea[] = ideaTitles.map((title, index) => {
   const status = statuses[index % statuses.length]
   const squad = mockSquads[index % 8]
   const expected = 95000 + (index * 43111) % 490000
-  const approved = ['LI4 Approved', 'LI5 Implemented'].includes(status) ? Math.round(expected * 0.91) : 0
+  const approved = isApprovedIdeaStatus(status) ? Math.round(expected * 0.91) : 0
   const forecast = approved ? Math.round(approved * (0.72 + (index % 4) * 0.06)) : Math.round(expected * 0.24)
-  const actual = status === 'LI5 Implemented' ? Math.round(forecast * 0.78) : 0
+  const actual = status === IMPLEMENTED_IDEA_STATUS ? Math.round(forecast * 0.78) : 0
   const createdMonth = (index % 8) + 1
   return {
     id: `idea-${index + 1}`,
@@ -79,15 +80,15 @@ export const mockIdeas: Idea[] = ideaTitles.map((title, index) => {
     department: departments[index % departments.length], owner: squad.members[(index + 1) % squad.members.length].name,
     creator: squad.leader, expectedSaving: expected, approvedSaving: approved, forecastSaving: forecast, actualSaving: actual,
     createdAt: `2026-${String(createdMonth).padStart(2, '0')}-${String((index % 24) + 1).padStart(2, '0')}`,
-    submittedAt: status === 'Draft' ? undefined : `2026-${String(createdMonth).padStart(2, '0')}-${String((index % 20) + 5).padStart(2, '0')}`,
+    submittedAt: status === INITIAL_IDEA_STATUS ? undefined : `2026-${String(createdMonth).padStart(2, '0')}-${String((index % 20) + 5).padStart(2, '0')}`,
     plannedImplementation: `2026-${String(Math.min(createdMonth + 3, 12)).padStart(2, '0')}-15`,
-    actualImplementation: status === 'LI5 Implemented' ? `2026-${String(Math.min(createdMonth + 2, 12)).padStart(2, '0')}-12` : undefined,
+    actualImplementation: status === IMPLEMENTED_IDEA_STATUS ? `2026-${String(Math.min(createdMonth + 2, 12)).padStart(2, '0')}-12` : undefined,
     validation: types[index % 3] === 'Package' ? 'Validação via SAP Containers' : types[index % 3] === 'Parts' ? 'Validação via EO Approval' : 'Validação técnica específica',
     priority: ['Baixa', 'Média', 'Alta', 'Crítica'][index % 4] as Idea['priority'], risk: ['Baixo', 'Médio', 'Alto'][index % 3] as Idea['risk'],
     tags: [types[index % 3], ['SU2B', 'Logística', 'Localização'][index % 3]], comments: index % 6, attachments: index % 4,
     history: [
-      { id: `hist-${index}-1`, status: 'Draft', date: `2026-${String(createdMonth).padStart(2, '0')}-01`, author: squad.leader, note: 'Ideia registrada no banco mestre.' },
-      ...(status === 'Draft' ? [] : [{ id: `hist-${index}-2`, status, date: `2026-${String(createdMonth).padStart(2, '0')}-15`, author: 'Production Control Admin', note: `Status atualizado para ${status}.` }]),
+      { id: `hist-${index}-1`, status: INITIAL_IDEA_STATUS, date: `2026-${String(createdMonth).padStart(2, '0')}-01`, author: squad.leader, note: 'Ideia criada no banco mestre.' },
+      ...(status === INITIAL_IDEA_STATUS ? [] : [{ id: `hist-${index}-2`, status, date: `2026-${String(createdMonth).padStart(2, '0')}-15`, author: 'Production Control Admin', note: `Status atualizado para ${status}.` }]),
     ],
   }
 })

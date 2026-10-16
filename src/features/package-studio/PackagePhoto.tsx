@@ -1,0 +1,8 @@
+import { useState } from 'react'
+import { ImagePlus, Trash2, Upload } from 'lucide-react'
+import { blobDataUrl, normalizePackagePhoto } from '../../lib/package/images'
+export function PackagePhoto({value,onChange,label,ratio}:{value:string;onChange:(url:string,blob?:Blob,name?:string)=>void;label:string;ratio:number}){
+  const[busy,setBusy]=useState(false),[error,setError]=useState('')
+  const read=async(file?:File)=>{if(!file)return;setBusy(true);setError('');try{const blob=await normalizePackagePhoto(file,ratio);onChange(await blobDataUrl(blob),blob,file.name)}catch(e){setError(e instanceof Error?e.message:'Falha ao carregar foto.')}finally{setBusy(false)}}
+  return <div className="ps-photo"><span className="ps-label">{label} *</span>{value?<div className="ps-photo-preview"><img src={value} alt={label}/><div><span>Evidência preparada para o template</span><button type="button" aria-label={`Remover ${label}`} onClick={()=>onChange('')}><Trash2 size={16}/></button><label className="ps-text-button">Substituir<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></label></div></div>:<label className="ps-upload" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)void read(e.dataTransfer.files[0])}}><span><ImagePlus size={25}/></span><strong>{busy?'Preparando imagem…':'Mostre a embalagem com clareza'}</strong><small>Arraste uma imagem ou selecione um arquivo</small><b><Upload size={14}/>Selecionar foto</b><small>JPG, PNG ou WebP · até 12 MB · sem recorte</small><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></label>}{error&&<p className="ps-error" role="alert">{error}</p>}</div>
+}

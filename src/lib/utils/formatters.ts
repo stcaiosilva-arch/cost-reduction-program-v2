@@ -8,8 +8,9 @@ export const formatBRL = (value: number, compact = false) =>
 
 export const formatNumber = (value: number) => new Intl.NumberFormat('pt-BR').format(value)
 export const formatPercent = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 }).format(value / 100)
-export const formatDate = (value: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`))
-export const formatShortDate = (value: string) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`))
+const parseDate = (value: string) => new Date(value.includes('T') ? value : `${value}T12:00:00Z`)
+export const formatDate = (value: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(parseDate(value))
+export const formatShortDate = (value: string) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(parseDate(value))
 export const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 
 export const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(' ')
