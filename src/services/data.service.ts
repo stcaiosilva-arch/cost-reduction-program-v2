@@ -8,6 +8,7 @@ import { calculatePartAnnualVolume } from '../lib/part-volume/calculations'
 import { parseVolumeSheet, type VolumeImportOptions } from '../lib/part-volume/workbook'
 import { readImportMatrices, type ImportMatrix } from '../lib/import/workbook'
 import { hasPermission, type Permission } from '../lib/permissions'
+import { sha256Bytes } from '../lib/package/manifest'
 import type { PartVolumeImportPayload, PartVolumeMappingRule } from '../types/part-volume'
 
 export class DataService {
@@ -29,7 +30,7 @@ export class DataService {
     this.volumeAuthorize(actor,options.kind==='ppl'?'partVolume.importPpl':'partVolume.importBusinessPlan')
     const buffer=await file.arrayBuffer(), optionBytes=new TextEncoder().encode(JSON.stringify({...options,sheet:sheet.name}))
     const input=new Uint8Array(buffer.byteLength+optionBytes.length);input.set(new Uint8Array(buffer));input.set(optionBytes,buffer.byteLength)
-    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input))).map(v=>v.toString(16).padStart(2,'0')).join('')
+    const hash=await sha256Bytes(input)
     const parsed=parseVolumeSheet(sheet,options,{id:crypto.randomUUID(),kind:options.kind,year:options.kind==='bp'?options.year:null,fileName:file.name,fileHash:hash,
       importedAt:new Date().toISOString(),importedBy:actor.id,rowCount:0,configurationCount:0,applicationCount:0,warnings:[],status:'completed',coverageComplete:options.coverageComplete})
     const counts=await this.repository.previewPartVolumeImport(parsed.payload)
@@ -51,6 +52,7 @@ export class DataService {
       throw reason
     }
   }
+  markNotificationsRead(ids:string[],actorId:string){return this.repository.markNotificationsRead(ids,actorId)}
   createIdea(draft: IdeaDraft) { return this.repository.createIdea(draft) }
   updateIdea(id: string, changes: Partial<Idea>) { return this.repository.updateIdea(id, changes) }
   getIdeaEvidence(ideaId: string) { return this.repository.getIdeaEvidence(ideaId) }
@@ -58,7 +60,7 @@ export class DataService {
   async listGeneratedReports() { return (await this.repository.getSnapshot()).generatedReports }
   async generateReport(data: AppSnapshot, filters: ReportFilterRequest, profile: Profile) {
     const date = new Date().toISOString().slice(0, 10)
-    const pending = await this.repository.createGeneratedReport({ name: `${reportLabels[filters.type]} · ${date}`, filters, generatedBy: profile.id, generatedByName: profile.name })
+    const pending = await this.repository.createGeneratedReport({ name: `${filters.reportTitle ?? reportLabels[filters.type]} · ${date}`, filters, generatedBy: profile.id, generatedByName: profile.name })
     try {
       const pdf = generateReportPdf(data, filters)
       return await this.repository.completeGeneratedReport(pending.id, pdf.fileName, pdf.blob)

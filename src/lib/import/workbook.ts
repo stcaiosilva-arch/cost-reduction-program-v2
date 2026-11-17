@@ -1,6 +1,7 @@
 import type { ImportDomain, ImportIssue, ImportRecord, ImportSheet, ImportSheetMapping, ProgramImportPayload } from '../../types/domain'
 import { isCanonicalMbiId } from '../mbi'
 import { IDEA_STATUSES, INITIAL_IDEA_STATUS } from '../ideaStatus'
+import { sha256Bytes } from '../package/manifest'
 
 export interface ImportFieldDefinition {
   key: string
@@ -283,6 +284,5 @@ export async function createImportTemplate(): Promise<Blob> {
 }
 
 export async function sha256(file: File): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
-  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return sha256Bytes(new Uint8Array(await file.arrayBuffer()))
 }

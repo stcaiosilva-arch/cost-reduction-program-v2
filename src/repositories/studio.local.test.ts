@@ -11,9 +11,15 @@ import { applyParticipantSquads } from './participants.local'
 import type { IdeaDraft, Profile } from '../types/domain'
 import type { PackageContext, PackageDraft } from '../types/studio'
 
-const actor:Profile={id:'test-local-user',name:'Sessão local',email:'',role:'VIEWER',active:true,department:'Session department',squadId:'squad-1'}
+const actor:Profile={id:'test-local-user',name:'Sessão local',email:'',role:'ADMIN',active:true,department:'Session department',squadId:'squad-1'}
 beforeEach(async()=>{await Promise.all([localDb.packageRevisions.clear(),localDb.studioDrafts.clear(),localDb.studioSubmissions.clear(),localDb.studioParticipants.clear(),localDb.participantMembershipChanges.clear(),localDb.ideas.clear(),localDb.dashboard.clear(),localDb.squads.clear()]);await localDb.squads.bulkPut(structuredClone(mockSnapshot.squads))})
 describe('local participant snapshots',()=>{
+  it('nega alterações e cópia de saving à Gerência',async()=>{
+    const repo=new LocalStudioRepository(),manager={...actor,role:'MANAGER' as const}
+    await expect(repo.copyPackageSaving('any',manager)).rejects.toThrow('não pode alterar')
+    await expect(repo.createStudioIdea({} as import('../types/studio').IdeaSubmission,manager)).rejects.toThrow('não pode alterar')
+    await expect(repo.savePackageRevision({} as Parameters<typeof repo.savePackageRevision>[0],manager)).rejects.toThrow('não pode alterar')
+  })
   it.each([60,45,30])('registers a linked immutable revision without downloading Excel (%s proposed pieces)',async(proposed)=>{
     const repo=new LocalStudioRepository(),participant=findPackageParticipant('package-person-030')!,values=demoDraft()
     values.name=participant.name;values.hmc='';values.proposal.partsPerBox=String(proposed)

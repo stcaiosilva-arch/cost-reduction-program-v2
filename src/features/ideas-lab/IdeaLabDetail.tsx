@@ -10,7 +10,7 @@ import './idea-lab-detail.css'
 
 type DetailTab = 'overview' | 'saving' | 'history'
 const tabs: { id: DetailTab; label: string }[] = [{ id: 'overview', label: 'Visão geral' }, { id: 'saving', label: 'Saving' }, { id: 'history', label: 'Histórico' }]
-const stages = ['Brainstorm', 'Registrada', 'Estimada', 'Aprovada', 'Implementada']
+const stages = ['Brainstorm', 'Registrada', 'Estimada', 'Aprovada', 'Implementada', 'Rejeitada']
 const dateLabel = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? formatDate(value) : 'Não informado'
 const amount = (value: number) => Number.isFinite(value) ? value : 0
 

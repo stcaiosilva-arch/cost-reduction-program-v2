@@ -2,6 +2,8 @@
 export const participantDirectoryVersion = 'user-roster-2026-10-14'
 export interface PackageParticipant {
   id: string
+  profileId?: string
+  active?: boolean
   name: string
   aliases: string[]
   hmc: string | null

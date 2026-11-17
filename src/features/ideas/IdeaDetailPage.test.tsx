@@ -76,7 +76,7 @@ describe('IdeaDetailPage', () => {
   })
 
   it('supports keyboard tab navigation and keeps mutation links hidden for viewers', async () => {
-    mocks.role = 'VIEWER'
+    mocks.role = 'MANAGER'
     show()
     expect(screen.queryByRole('link', { name: 'Editar ideia' })).not.toBeInTheDocument()
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Visão geral' }), { key: 'ArrowRight' })

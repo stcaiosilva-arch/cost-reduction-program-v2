@@ -2,6 +2,8 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { AppSnapshot, ReportFilterRequest, ReportType } from '../../types/domain'
 import { formatBRL, formatDate } from '../utils/formatters'
+import { appendAnnualCredits } from './annualCredits'
+import { buildReportMetrics, filterReportIdeas, reportMonthlyRows } from '../../features/reports/reportModel'
 
 export interface GeneratedPdf { blob: Blob; fileName: string; name: string }
 
@@ -17,11 +19,7 @@ export function reportYear(data: AppSnapshot, now = new Date()): number {
 }
 
 export function monthlyRowsForPeriod(data: AppSnapshot, filters: Pick<ReportFilterRequest, 'dateFrom' | 'dateTo'>) {
-  const year = reportYear(data)
-  return data.monthlySavings.filter((month) => {
-    const key = `${year}-${String(month.monthNumber).padStart(2, '0')}-01`
-    return (!filters.dateFrom || key >= filters.dateFrom) && (!filters.dateTo || key <= filters.dateTo)
-  })
+  return reportMonthlyRows(data, { type: 'saving-mce', ...filters })
 }
 
 function createDocument(title: string, filters: ReportFilterRequest) {
@@ -54,7 +52,8 @@ function finish(doc: jsPDF, type: ReportType): GeneratedPdf {
 }
 
 export function generateReportPdf(data: AppSnapshot, filters: ReportFilterRequest): GeneratedPdf {
-  const doc = createDocument(reportLabels[filters.type], filters)
+  const title = filters.reportTitle ?? reportLabels[filters.type]
+  const doc = createDocument(title, filters)
   if (filters.type === 'executive-summary') {
     const selectedMonths = monthlyRowsForPeriod(data, filters)
     const target = selectedMonths.reduce((sum, month) => sum + month.target, 0)
@@ -65,8 +64,11 @@ export function generateReportPdf(data: AppSnapshot, filters: ReportFilterReques
     autoTable(doc, { startY: 61, head: [['Squad', 'Líder', 'Ideias', 'LI4', 'LI5', 'Saving', 'Performance']], body: [...data.squads].sort((a, b) => b.saving - a.saving).map((squad) => [squad.name, squad.leader, squad.ideasCount, squad.approvedCount, squad.implementedCount, formatBRL(squad.saving), `${squad.performance}%`]), styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [0, 102, 179] }, alternateRowStyles: { fillColor: [244, 248, 251] } })
   }
   if (filters.type === 'ideas') {
-    const rows = data.ideas.filter((idea) => (!filters.dateFrom || idea.createdAt >= filters.dateFrom!) && (!filters.dateTo || idea.createdAt <= filters.dateTo!) && (!filters.squadId || idea.squadId === filters.squadId) && (!filters.ideaType || idea.type === filters.ideaType) && (!filters.ideaStatus || idea.status === filters.ideaStatus))
-    autoTable(doc, { startY: 48, head: [['MBI', 'Ideia', 'Status', 'Tipo', 'Squad', 'Responsável', 'Saving esperado', 'Implementação']], body: rows.map((idea) => [idea.mbiId ?? 'MBI pendente', idea.title, idea.status, idea.type, data.squads.find((squad) => squad.id === idea.squadId)?.name ?? '-', idea.owner, formatBRL(idea.expectedSaving), formatDate(idea.plannedImplementation)]), styles: { fontSize: 7, cellPadding: 2.4 }, headStyles: { fillColor: [0, 102, 179] }, columnStyles: { 1: { cellWidth: 56 }, 5: { cellWidth: 42 } } })
+    const metrics = buildReportMetrics(data, filters)
+    doc.setTextColor(22, 48, 72); doc.setFontSize(10)
+    doc.text(`${metrics.totalIdeas} ideias`, 14, 51); doc.text(`Forecast: ${formatBRL(metrics.forecast)}`, 70, 51); doc.text(`Aprovado: ${formatBRL(metrics.approved)}`, 158, 51); doc.text(`Sem saving: ${metrics.withoutSaving}`, 246, 51)
+    const rows = filterReportIdeas(data, filters)
+    autoTable(doc, { startY: 58, head: [['MBI', 'Ideia', 'Status', 'Tipo', 'Squad', 'Responsável', 'Saving esperado', 'Implementação']], body: rows.map((idea) => [idea.mbiId ?? 'MBI pendente', idea.title, idea.status, idea.type, data.squads.find((squad) => squad.id === idea.squadId)?.name ?? '-', idea.owner, idea.expectedSavingKnown===false?'Não informado':formatBRL(idea.expectedSaving), formatDate(idea.plannedImplementation)]), styles: { fontSize: 7, cellPadding: 2.4 }, headStyles: { fillColor: [0, 102, 179] }, columnStyles: { 1: { cellWidth: 56 }, 5: { cellWidth: 42 } } })
   }
   if (filters.type === 'saving-mce') {
     const rows = monthlyRowsForPeriod(data, filters)
@@ -76,5 +78,7 @@ export function generateReportPdf(data: AppSnapshot, filters: ReportFilterReques
     const rows = data.actions.filter((action) => (!filters.dateFrom || action.dueDate >= filters.dateFrom!) && (!filters.dateTo || action.dueDate <= filters.dateTo!) && (!filters.squadId || action.squadId === filters.squadId) && (!filters.actionStatus || action.status === filters.actionStatus) && (!filters.priority || action.priority === filters.priority))
     autoTable(doc, { startY: 48, head: [['Ação', 'Origem', 'Squad', 'Responsável', 'Prioridade', 'Status', 'Vencimento']], body: rows.map((action) => [action.description, action.origin, data.squads.find((squad) => squad.id === action.squadId)?.name ?? '-', action.owner, action.priority, action.status, formatDate(action.dueDate)]), styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [0, 102, 179] }, columnStyles: { 0: { cellWidth: 68 }, 3: { cellWidth: 48 } } })
   }
-  return finish(doc, filters.type)
+  if(filters.type==='executive-summary')appendAnnualCredits(doc,data)
+  const generated = finish(doc, filters.type)
+  return { ...generated, name: `${title} · ${new Date().toISOString().slice(0, 10)}` }
 }

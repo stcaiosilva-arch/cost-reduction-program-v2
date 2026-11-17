@@ -1,6 +1,7 @@
-export type UserRole = 'ADMIN' | 'PRODUCTION_CONTROL' | 'SQUAD_LEADER' | 'SQUAD_MEMBER' | 'VIEWER'
+import type { UserRole } from './auth'
+export type { UserRole } from './auth'
 export type IdeaType = 'Package' | 'Parts' | 'Process'
-export type IdeaStatus = 'Brainstorm (LI1)' | 'Registrada (LI2)' | 'Com Saving Estimado (LI3)' | 'Aprovadas (LI4)' | 'Implementadas (LI5)'
+export type IdeaStatus = 'Brainstorm (LI1)' | 'Registrada (LI2)' | 'Com Saving Estimado (LI3)' | 'Aprovadas (LI4)' | 'Implementadas (LI5)' | 'Rejeitadas (LI6)'
 export type Priority = 'Baixa' | 'Média' | 'Alta' | 'Crítica'
 export type Risk = 'Baixo' | 'Médio' | 'Alto'
 export type ActionStatus = 'Open' | 'In Progress' | 'Blocked' | 'Completed' | 'Cancelled'
@@ -10,8 +11,11 @@ export type ReportType = 'executive-summary' | 'ideas' | 'saving-mce' | 'actions
 export type ReportStatus = 'generating' | 'completed' | 'failed'
 
 export interface Profile {
+  managementArea?: string
   id: string
   name: string
+  username?: string
+  programFunction?: 'Key Person' | 'Scrum Master' | 'Squad Member' | 'Gerência'
   email: string
   role: UserRole
   department: string
@@ -80,6 +84,10 @@ export interface IdeaEvidenceChanges {
 }
 
 export interface Idea {
+  origin?: { year: number; squadId: string; recordedAt: string }
+  historical?: import('./ideaHistory').HistoricalProvenance
+  partNumbers?: string[]
+  annualApproval?: import('./ideaHistory').AnnualApproval
   id: string
   mbiId?: string
   title: string
@@ -90,6 +98,7 @@ export interface Idea {
   squadId: string
   department: string
   owner: string
+  ownerProfileId?: string
   creator: string
   expectedSavingKnown?: boolean
   packageRevisionId?: string
@@ -173,13 +182,24 @@ export interface NotificationItem {
   type: 'info' | 'success' | 'warning' | 'critical'
   date: string
   read: boolean
+  audience?: 'ADMIN'
+  recipientId?: string
+  squadId?: string
+  readBy?: string[]
+  href?: string
 }
 
 export interface ReportFilterRequest {
   type: ReportType
+  dateBasis?: 'created' | 'approved' | 'implemented' | 'origin'
+  template?: 'management' | 'squad' | 'person' | 'idea-type' | 'semester'
+  reportTitle?: string
   dateFrom?: string
   dateTo?: string
   squadId?: string
+  ownerProfileId?: string
+  ownerName?: string
+  category?: string
   ideaType?: IdeaType
   ideaStatus?: IdeaStatus
   actionStatus?: ActionStatus
@@ -219,6 +239,7 @@ export interface DashboardSummary {
 }
 
 export interface AppSnapshot {
+  annualCredits?: { year: number; total: number; ideas: number; squads: { squadId: string; value: number; approved: number }[] }
   year?: number
   mce?: import('./mce').MceState
   profiles: Profile[]

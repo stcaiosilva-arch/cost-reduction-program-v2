@@ -7,6 +7,7 @@ import type { MceActual, MceClosure, MceConfiguration, MceEvent, MceForecast } f
 import type { PartVolumePart, PartVolumeVehicleConfig, PartVolumeApplication, BusinessPlanEntry, PartVolumeMappingRule, PartVolumeImportJob } from '../../types/part-volume'
 
 class CostReductionDB extends Dexie {
+  userAudit!: EntityTable<import('../permissions/userManagement').UserAudit,'id'>
   studioParticipants!: EntityTable<PackageParticipant,'id'>
   participantMembershipChanges!: EntityTable<ParticipantMembershipChange,'id'>
   studioDrafts!: import('dexie').Table<PackageDraft,[string,string]>
@@ -42,6 +43,7 @@ class CostReductionDB extends Dexie {
 
   constructor() {
     super('CostReductionDB')
+    this.version(9).stores({userAudit:'id, userId, at'})
     this.version(8).stores({studioParticipants:'id, hmc, squadId, squadCode',participantMembershipChanges:'id, participantId, changedAt'})
     this.version(7).stores({studioDrafts:'[userId+id], userId, flow, expiresAt',employees:'id, hmc, profileId, squadId', packageRevisions:'id, userId, ideaId, [userId+idempotencyKey], createdAt',packageExports:'id, revisionId, userId',packageFiles:'id',studioSubmissions:'id, userId'})
     this.version(6).stores({volumeParts:'[sourceImportId+id], sourceImportId, searchKey, partNumber',

@@ -13,6 +13,7 @@ export interface PartVolumeRepository {
 
 export interface DataRepository extends PartVolumeRepository {
   getSnapshot(): Promise<AppSnapshot>
+  markNotificationsRead(ids: string[], actorId: string): Promise<void>
   createIdea(draft: IdeaDraft): Promise<Idea>
   updateIdea(id: string, changes: Partial<Idea>): Promise<Idea>
   getIdeaEvidence(ideaId: string): Promise<IdeaEvidence>

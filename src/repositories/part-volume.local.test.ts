@@ -32,7 +32,7 @@ describe('part volume through existing mock DataRepository',()=>{
     await repo.savePartVolumeMapping(rule);expect((await new MockDataRepository().getPartVolumeCatalog()).rules[0]).toMatchObject({...rule,updatedAt:expect.any(String)})
   })
   it('viewer only reads; squad roles cannot access',()=>{
-    expect(hasPermission('VIEWER','partVolume.view')).toBe(true);expect(hasPermission('VIEWER','partVolume.importPpl')).toBe(false)
-    expect(hasPermission('SQUAD_LEADER','partVolume.view')).toBe(false);expect(hasPermission('PRODUCTION_CONTROL','partVolume.manageRules')).toBe(true)
+    expect(hasPermission('MANAGER','partVolume.view')).toBe(true);expect(hasPermission('MANAGER','partVolume.importPpl')).toBe(false)
+    expect(hasPermission('SQUAD_MEMBER','partVolume.view')).toBe(false);expect(hasPermission('ADMIN','partVolume.manageRules')).toBe(true)
   })
 })

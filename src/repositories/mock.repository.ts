@@ -6,15 +6,20 @@ import type { AppSnapshot, GeneratedReport, Idea, IdeaAttachment, IdeaAttachment
 import type { DataRepository } from './contracts'
 import { LocalPartVolumeRepository } from './part-volume.local'
 import { applyParticipantSquads, listLocalParticipants } from './participants.local'
+import { normalizeRole } from '../mocks/authMocks'
 
 let memory: AppSnapshot = structuredClone(mockSnapshot)
 
 export class MockDataRepository extends LocalPartVolumeRepository implements DataRepository {
+  async markNotificationsRead(ids:string[],actorId:string){
+    memory={...memory,notifications:memory.notifications.map(item=>ids.includes(item.id)?{...item,readBy:[...new Set([...(item.readBy??[]),actorId])]}:item)}
+    await cacheSnapshot(memory)
+  }
   async getSnapshot() {
     const cached = await getCachedSnapshot().catch(() => undefined)
     const generatedReports = await getLocalReports().catch(() => [])
     const snapshot=cached??memory
-    memory = { ...snapshot, squads:applyParticipantSquads(snapshot.squads,await listLocalParticipants()), generatedReports }
+    memory = { ...snapshot, profiles:snapshot.profiles.map(p=>({...p,role:normalizeRole(p.role)})), squads:applyParticipantSquads(snapshot.squads,await listLocalParticipants()), generatedReports }
     await cacheSnapshot(memory).catch(() => undefined)
     return structuredClone(memory)
   }

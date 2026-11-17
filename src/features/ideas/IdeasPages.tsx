@@ -1,3 +1,4 @@
+import { Can } from '../../components/auth/RoleGuard'
 import { useMemo, useRef, useState } from 'react'
 import { CDataGrid, type CDataGridColumn, type CDataGridTable } from '@coreui/react-data-grid'
 import { useNavigate } from 'react-router-dom'
@@ -78,13 +79,13 @@ export function IdeasPage() {
     { key: 'type', label: 'Tipo', width: 120, filterType: 'select', render: (item) => <Badge tone="gray">{String(item.type)}</Badge> },
     { key: 'squad', label: 'Squad', width: 170, filterType: 'select' },
     { key: 'owner', label: 'Responsável', width: 190, render: (item) => <div className="flex items-center gap-2"><span className="grid size-6 place-items-center rounded-full bg-sky-50 text-sky-700"><UserRound size={12}/></span><span className="max-w-36 truncate">{String(item.owner)}</span></div> },
-    { key: 'expectedSaving', label: 'Saving esperado', width: 160, filterType: 'number', formatter: (value) => formatBRL(Number(value), true) },
+    { key: 'expectedSaving', label: 'Saving esperado', width: 160, filterType: 'number', render: (item) => item.expectedSavingKnown===false?'Não informado':formatBRL(Number(item.expectedSaving),true) },
     { key: 'plannedImplementation', label: 'Implementação', width: 150, filterType: 'date', formatter: (value) => formatDate(String(value)) },
   ]
   if (loading) return <LoadingState label="Carregando banco de ideias…"/>
   if (error || !data) return <ErrorState message={error ?? 'Dados indisponíveis.'} retry={() => void reload()}/>
   return <>
-    <PageHeader eyebrow="Banco mestre" title="Monitoramento de ideias" description="Acompanhe responsáveis, estágio, prazos e resultado potencial de cada iniciativa." actions={<><label className="wheel-mode-switch"><span>Roleta</span><input type="checkbox" checked={wheelEnabled} onChange={toggleWheel} aria-label="Ativar filtro em roleta"/><i aria-hidden="true"/></label><Button onClick={() => navigate('/ideas/new')}><FilePlus2 size={15}/>Nova ideia</Button></>}/>
+    <PageHeader eyebrow="Banco mestre" title="Monitoramento de ideias" description="Acompanhe responsáveis, estágio, prazos e resultado potencial de cada iniciativa." actions={<><label className="wheel-mode-switch"><span>Roleta</span><input type="checkbox" checked={wheelEnabled} onChange={toggleWheel} aria-label="Ativar filtro em roleta"/><i aria-hidden="true"/></label><Can perform="canCreateIdea"><Button onClick={() => navigate('/ideas/new')}><FilePlus2 size={15}/>Nova ideia</Button></Can></>}/>
     <div className="idea-stage-tabs" role="tablist" aria-label="Estágio das ideias">{stages.map((item) => { const count = item.statuses ? data.ideas.filter((idea) => item.statuses?.includes(idea.status)).length : data.ideas.length; return <button role="tab" aria-selected={stage === item.label} className={stage === item.label ? 'active' : ''} key={item.label} onClick={() => setStage(item.label)}><span>{item.label}</span><b>{count}</b></button> })}</div>
     <div className="stat-strip"><div><span>Total filtrado</span><strong>{filtered.length}</strong></div><div><span>Saving esperado</span><strong>{formatBRL(filtered.reduce((sum, idea) => sum + idea.expectedSaving, 0), true)}</strong></div><div><span>LI4 + LI5</span><strong>{filtered.filter((idea) => isApprovedIdeaStatus(idea.status)).length}</strong></div><div><span>MBI pendente</span><strong>{filtered.filter((idea) => !idea.mbiId).length}</strong></div></div>
     <Card className="ideas-table-card">

@@ -4,8 +4,10 @@ import { supabase } from '../lib/supabase/client'
 import type { Profile } from '../types/domain'
 import type { MceActual, MceConfiguration, MceEvent, MceRepository, MceSaveMonthRequest, MceState } from '../types/mce'
 import { isSupabaseConfigured } from '../lib/supabase/client'
+import { isLanShared } from '../lib/dataMode'
+import { lanRpc } from '../services/lanTransport'
 
-const MANAGER_ROLES = new Set<Profile['role']>(['ADMIN', 'PRODUCTION_CONTROL'])
+const MANAGER_ROLES = new Set<Profile['role']>(['ADMIN'])
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-01$/
 
 function requireManager(actor: Profile) {
@@ -160,7 +162,13 @@ class SupabaseMceRepository implements MceRepository {
 
 const localRepository = new LocalMceRepository()
 const supabaseRepository = new SupabaseMceRepository()
-const selectedRepository = () => isSupabaseConfigured ? supabaseRepository : localRepository
+const lanMceRepository:MceRepository = {
+  load:()=>lanRpc('mce.load'),
+  configure:(configuration)=>lanRpc('mce.configure',configuration),
+  saveMonth:(request)=>lanRpc('mce.saveMonth',request),
+  reopen:(month,reason,expectedRevision)=>lanRpc('mce.reopen',month,reason,expectedRevision),
+}
+const selectedRepository = () => isLanShared ? lanMceRepository : isSupabaseConfigured ? supabaseRepository : localRepository
 
 // Resolve lazily so repositories/index.ts may safely re-export this instance.
 export const mceRepository: MceRepository = {

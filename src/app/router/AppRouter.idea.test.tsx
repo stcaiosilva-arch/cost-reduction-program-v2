@@ -26,10 +26,12 @@ afterEach(() => { cleanup(); vi.clearAllMocks() })
 describe('Nova ideia: navegação real entre as páginas', () => {
   it('abre pelo botão, salva o cadastro e carrega o detalhe sem erro de módulo', async () => {
     render(<MemoryRouter initialEntries={['/ideas']}><AppRouter /></MemoryRouter>)
-    // The first lazy route also transforms its modules; allow that work under suite load.
-    await screen.findByRole('heading', { name: 'Monitoramento de ideias' }, { timeout: 5000 })
+    // Every lazy route transforms modules on first use. Wait for each navigation,
+    // rather than applying Testing Library's 1s default to later route loads.
+    const routeLoaded={timeout:30000}
+    await screen.findByRole('heading', { name: 'Monitoramento de ideias' }, routeLoaded)
     fireEvent.click(screen.getAllByRole('button', { name: 'Nova ideia' })[0])
-    await screen.findByRole('heading', { name: 'Conte a sua ideia' })
+    await screen.findByRole('heading', { name: 'Conte a sua ideia' }, routeLoaded)
     fireEvent.change(screen.getByLabelText(/Título da ideia/), { target: { value: 'Ideia criada pela navegação' } })
     fireEvent.change(screen.getByLabelText(/Descrição/), { target: { value: 'Reduzir desperdício de material.' } })
     fireEvent.click(screen.getByRole('button', { name: /Continuar/ }))
@@ -37,8 +39,8 @@ describe('Nova ideia: navegação real entre as páginas', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continuar/ }))
     fireEvent.click(screen.getByRole('button', { name: /Continuar/ }))
     fireEvent.click(screen.getByRole('button', { name: /Criar ideia/ }))
-    expect(await screen.findByRole('link', { name: 'Editar ideia' })).toHaveAttribute('href', '/ideas/idea-route-created/edit')
+    expect(await screen.findByRole('link', { name: 'Editar ideia' }, routeLoaded)).toHaveAttribute('href', '/ideas/idea-route-created/edit')
     expect(screen.getByRole('heading', { level: 1, name: 'Ideia criada pela navegação' })).toBeInTheDocument()
     expect(mocks.createIdea).toHaveBeenCalledTimes(1)
-  }, 15_000)
+  }, 60_000)
 })

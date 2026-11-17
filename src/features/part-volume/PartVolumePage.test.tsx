@@ -7,12 +7,12 @@ import { partVolumeDemo } from '../../mocks/part-volume'
 import { calculatePartAnnualVolume } from '../../lib/part-volume/calculations'
 vi.mock('../../app/providers/AuthProvider',()=>({useAuth:vi.fn()}))
 vi.mock('../../services',()=>({dataService:{getPartVolumeCatalog:vi.fn(),searchPartVolumeParts:vi.fn(),calculatePartAnnualVolume:vi.fn()}}))
-const profile={id:'viewer',name:'Viewer',email:'viewer@example.com',role:'VIEWER' as const,department:'PC',active:true}
+const profile={id:'viewer',name:'Viewer',email:'viewer@example.com',role:'MANAGER' as const,department:'PC',active:true}
 const [ppl,bp]=partVolumeDemo()
 const result=()=>calculatePartAnnualVolume({part:ppl.parts[0],configurations:ppl.configurations,applications:ppl.applications,businessPlan:bp.businessPlan,imports:[ppl.job,bp.job],rules:[]},2026)
 beforeEach(()=>{
   cleanup();vi.clearAllMocks()
-  vi.mocked(useAuth).mockReturnValue({profile,user:null,loading:false,isDemo:true,loginDemo:vi.fn(),signIn:vi.fn(),signOut:vi.fn()})
+  vi.mocked(useAuth).mockReturnValue({profile,user:null,loading:false,isDemo:true,loginDemo:vi.fn(),signIn:vi.fn(),signOut:vi.fn(),updateProfile:vi.fn(),changePassword:vi.fn(),switchRole:vi.fn(),hasRole:vi.fn(),hasPermission:vi.fn()})
   vi.mocked(dataService.getPartVolumeCatalog).mockResolvedValue({years:[2026],rules:[],imports:[ppl.job,bp.job]})
   vi.mocked(dataService.searchPartVolumeParts).mockResolvedValue(ppl.parts)
   vi.mocked(dataService.calculatePartAnnualVolume).mockResolvedValue(result())

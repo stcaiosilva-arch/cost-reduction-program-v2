@@ -6,6 +6,7 @@ export const IDEA_STATUSES = [
   'Com Saving Estimado (LI3)',
   'Aprovadas (LI4)',
   'Implementadas (LI5)',
+  'Rejeitadas (LI6)',
 ] as const satisfies readonly IdeaStatus[]
 
 export const INITIAL_IDEA_STATUS: IdeaStatus = 'Brainstorm (LI1)'
@@ -20,11 +21,13 @@ const LEGACY_STATUS_MAP: Record<string, IdeaStatus> = {
   Validation: SAVING_ESTIMATED_IDEA_STATUS,
   'LI4 Approved': APPROVED_IDEA_STATUS,
   'LI5 Implemented': IMPLEMENTED_IDEA_STATUS,
-  'LI6 Rejected': INITIAL_IDEA_STATUS,
+  'LI6 Rejected': 'Rejeitadas (LI6)',
 }
 
 export function normalizeIdeaStatus(value: unknown): IdeaStatus {
   const status = String(value ?? '').trim()
+  const code = /^LI([1-6])$/i.exec(status)
+  if(code)return IDEA_STATUSES[Number(code[1])-1]
   return IDEA_STATUSES.includes(status as IdeaStatus) ? status as IdeaStatus : LEGACY_STATUS_MAP[status] ?? INITIAL_IDEA_STATUS
 }
 

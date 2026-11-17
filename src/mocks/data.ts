@@ -125,7 +125,7 @@ export const mockActions: ProgramAction[] = Array.from({ length: 18 }, (_, index
 
 const mockProfiles: Profile[] = [
   { id: 'profile-demo', name: 'Production Control Admin', email: 'pc.admin@demo.local', role: 'ADMIN', department: 'Production Control', active: true },
-  ...mockSquads.map((s, i) => ({ id: `profile-${i + 1}`, name: s.leader, email: `squad${i + 1}.leader@demo.local`, role: 'SQUAD_LEADER' as const, department: 'Production Control', squadId: s.id, active: true })),
+  ...mockSquads.map((s, i) => ({ id: `profile-${i + 1}`, name: s.leader, email: `squad${i + 1}.leader@demo.local`, role: 'SQUAD_MEMBER' as const, department: 'Production Control', squadId: s.id, active: true })),
 ]
 
 const mockNotifications: NotificationItem[] = [

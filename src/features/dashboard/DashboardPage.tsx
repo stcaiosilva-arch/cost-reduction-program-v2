@@ -1,3 +1,4 @@
+import { AnnualCreditCard } from '../../components/charts/AnnualCreditCard'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bar, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -11,6 +12,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { formatBRL, formatPercent, formatShortDate } from '../../lib/utils/formatters'
 import { SAVING_ESTIMATED_IDEA_STATUS } from '../../lib/ideaStatus'
+import { Can } from '../../components/auth/RoleGuard'
 
 const colors = ['#0066b3', '#00aad2', '#5f80a2']
 
@@ -47,9 +49,9 @@ export default function DashboardPage() {
         const request = document.documentElement.requestFullscreen?.()
         if (request) void request.catch(() => undefined)
         navigate('/dashboard/immersive')
-      }}><LayoutDashboard size={15}/>Modo dashboard</Button><Button onClick={() => navigate('/ideas/new')}><FilePlus2 size={15}/>Nova ideia</Button>
+      }}><LayoutDashboard size={15}/>Modo dashboard</Button><Can perform="canCreateIdea"><Button onClick={() => navigate('/ideas/new')}><FilePlus2 size={15}/>Nova ideia</Button></Can>
     </div></div>
-    <div className="kpi-grid executive-kpis">
+    <AnnualCreditCard data={data}/><div className="kpi-grid executive-kpis">
       <KPICard label="Saving Target" value={formatBRL(metrics.target, true)} hint={`meta anual ${data.year??new Date().getFullYear()}`} icon={Target}/>
       <KPICard label="Saving Forecast" value={formatBRL(metrics.forecast, true)} hint={`${formatPercent(metrics.target ? metrics.forecast / metrics.target * 100 : 0)} da meta`} icon={TrendingUp} tone="blue"/>
       <KPICard label="Saving Actual YTD" value={formatBRL(metrics.actual, true)} hint="resultado acumulado" icon={CircleDollarSign} tone="green"/>

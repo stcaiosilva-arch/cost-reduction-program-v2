@@ -7,6 +7,10 @@ import '@coreui/data-grid/dist/css/data-grid.css'
 import './styles/index.css'
 import './styles/heroui-theme.css'
 import { initializeUiScale } from './app/appearance'
+import { randomUUID } from './lib/utils/uuid'
+
+// HTTP LAN origins do not expose crypto.randomUUID (a secure-context API).
+if(!globalThis.crypto.randomUUID)Object.defineProperty(globalThis.crypto,'randomUUID',{value:randomUUID})
 
 registerSW({ immediate: true })
 initializeUiScale()

@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../../app/providers/AuthProvider'
 import { mceRepository } from '../../repositories/mce.repository'
 import { supabase } from '../../lib/supabase/client'
 import { emptyMceState, type MceConfiguration, type MceSaveMonthRequest } from '../../types/mce'
+import { useAppData } from '../../app/providers/DataProvider'
+import { scopeMce } from '../../lib/permissions/scope'
 
 export function useMce() {
   const { profile } = useAuth()
+  const {data}=useAppData()
   const [state, setState] = useState(emptyMceState)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -37,6 +40,11 @@ export function useMce() {
     }
   }, [reload])
   useEffect(() => {
+    const refresh=()=>void reload()
+    window.addEventListener('lan-db-updated',refresh)
+    return()=>window.removeEventListener('lan-db-updated',refresh)
+  },[reload])
+  useEffect(() => {
     if (!supabase) return
     const client = supabase
     const channel = client
@@ -64,7 +72,7 @@ export function useMce() {
       window.removeEventListener('focus', focus)
     }
   }, [reload])
-  const manager = Boolean(profile?.active && ['ADMIN', 'PRODUCTION_CONTROL'].includes(profile.role))
+  const manager = Boolean(profile?.active && ['ADMIN'].includes(profile.role))
   const actor = () => {
     if (!profile || !manager) throw new Error('Seu perfil tem acesso somente à consulta do MCE.')
     return profile
@@ -86,8 +94,11 @@ export function useMce() {
     mutate(() => mceRepository.saveMonth(request, actor()))
   const reopen = (month: string, reason: string, revision: number) =>
     mutate(() => mceRepository.reopen(month, reason, revision, actor()))
+  const visibleState=useMemo(()=>profile?.role==='SQUAD_MEMBER'
+    ?scopeMce(state,new Set((data?.ideas??[]).map(idea=>idea.id)))
+    :state,[state,data?.ideas,profile?.role])
   return {
-    state,
+    state:visibleState,
     loading,
     error,
     reload,

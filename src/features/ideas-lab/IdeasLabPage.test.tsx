@@ -11,7 +11,7 @@ vi.mock('../../app/providers/DataProvider', () => ({ useAppData: () => ({ data: 
 const idea = (id: number, expectedSaving: number, overrides: Partial<Idea> = {}): Idea => ({
   id: String(id), title: `Ideia ${id}`, description: 'Melhoria de operação', category: 'Materiais', type: 'Package', status: 'Brainstorm (LI1)', squadId: 'a', department: 'Produção', owner: 'Ana', creator: 'Admin', expectedSaving, actualSaving: 0, approvedSaving: 0, forecastSaving: 0, createdAt: '2026-01-01', plannedImplementation: '2026-12-01', validation: '', priority: 'Alta', risk: 'Baixo', tags: [], comments: 0, attachments: 0, history: [], ...overrides,
 })
-afterEach(() => { cleanup(); mocks.ideas = [] })
+afterEach(() => { cleanup(); mocks.ideas = []; window.localStorage.removeItem('idea-lab:visual-style:v1') })
 const explore = async () => {
   render(<MemoryRouter><IdeasLabPage/></MemoryRouter>)
   fireEvent.click(screen.getByRole('button', { name: 'Explorar ideias', pressed: false }))
@@ -22,6 +22,7 @@ describe('IdeasLabPage', () => {
   it('combines inclusive monetary bounds with squad and stage filters, keeping totals in sync', async () => {
     mocks.ideas = [idea(1, 100000), idea(2, 500000), idea(3, 500001), idea(4, 200000, { squadId: 'b' })]
     await explore()
+    fireEvent.click(screen.getByRole('button', { name: 'Filtros avançados' }))
     fireEvent.change(screen.getByLabelText('Valor mínimo em reais'), { target: { value: '100000' } })
     fireEvent.change(screen.getByLabelText('Valor máximo em reais'), { target: { value: '500000' } })
     fireEvent.change(screen.getByLabelText('Filtrar por squad'), { target: { value: 'a' } })
@@ -37,6 +38,7 @@ describe('IdeasLabPage', () => {
   it('selects the ten highest values before changing display order and resets pagination', async () => {
     mocks.ideas = Array.from({ length: 15 }, (_, index) => idea(index + 1, (index + 1) * 10000))
     await explore()
+    fireEvent.click(screen.getByRole('button', { name: 'Filtros avançados' }))
     fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
     expect(screen.getByText('11–15 de 15 ideias')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Top 10' }))
@@ -52,6 +54,7 @@ describe('IdeasLabPage', () => {
   it('filters using the selected saving measure, treats zero as a real bound and handles inverted ranges', async () => {
     mocks.ideas = [idea(1, 500000, { actualSaving: 0 }), idea(2, 100000, { actualSaving: 200000 })]
     await explore()
+    fireEvent.click(screen.getByRole('button', { name: 'Filtros avançados' }))
     fireEvent.change(screen.getByLabelText('Valor usado no filtro'), { target: { value: 'actualSaving' } })
     fireEvent.change(screen.getByLabelText('Valor máximo em reais'), { target: { value: '0' } })
     expect(within(screen.getByRole('table')).getByText('Ideia 1')).toBeInTheDocument()
@@ -77,5 +80,35 @@ describe('IdeasLabPage', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Um fluxo. Todas as oportunidades.' })).toBeInTheDocument())
     expect(screen.getByRole('button', { name: /Redução de embalagem/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ideia 2/ })).not.toBeInTheDocument()
+  })
+
+  it('switches complete visual experiences without changing the filtered data and persists the choice', async () => {
+    mocks.ideas = [idea(1, 100000), idea(2, 200000)]
+    const { container, unmount } = render(<MemoryRouter><IdeasLabPage/></MemoryRouter>)
+    fireEvent.change(screen.getByLabelText('Buscar ideias no laboratório'), { target: { value: 'Ideia 1' } })
+    expect(container.querySelector('.ideas-lab')).toHaveClass('il-theme-enterprise-forest')
+    fireEvent.click(screen.getByRole('button', { name: 'Estilo visual' }))
+    fireEvent.click(screen.getByRole('button', { name: /Innovation Lab/ }))
+    expect(container.querySelector('.ideas-lab')).toHaveClass('il-theme-dark-innovation')
+    expect(screen.getByLabelText('Buscar ideias no laboratório')).toHaveValue('Ideia 1')
+    expect(screen.getByText('1 ideias')).toBeInTheDocument()
+    expect(container.querySelector('[data-component-source="aceternity:bento-grid"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-component-source="react-bits:spotlight-card"]')).toBeInTheDocument()
+    expect(container.querySelector('[data-component-source="magic-ui:number-ticker"]')).toBeInTheDocument()
+    expect(window.localStorage.getItem('idea-lab:visual-style:v1')).toBe('innovation-lab')
+    fireEvent.click(screen.getByRole('button', { name: 'Estilo visual' }))
+    fireEvent.click(screen.getByRole('button', { name: /Modern Analytics/ }))
+    expect(container.querySelector('.ideas-lab')).toHaveClass('il-theme-clean-analytics')
+    expect(screen.getByLabelText('Buscar ideias no laboratório')).toHaveValue('Ideia 1')
+    expect(container.querySelector('[data-component-source="mui-x:data-grid"]')).toBeInTheDocument()
+    unmount()
+    const second = render(<MemoryRouter><IdeasLabPage/></MemoryRouter>)
+    expect(second.container.querySelector('.ideas-lab')).toHaveClass('il-theme-modern-analytics')
+  }, 15000)
+
+  it('falls back to Enterprise Forest for an invalid saved preference', () => {
+    window.localStorage.setItem('idea-lab:visual-style:v1', 'unknown')
+    const { container } = render(<MemoryRouter><IdeasLabPage/></MemoryRouter>)
+    expect(container.querySelector('.ideas-lab')).toHaveClass('il-theme-enterprise-forest')
   })
 })

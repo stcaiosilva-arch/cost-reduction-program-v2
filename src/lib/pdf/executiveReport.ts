@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { AppSnapshot } from '../../types/domain'
 import { formatBRL } from '../utils/formatters'
+import { appendAnnualCredits } from './annualCredits'
 
 export function exportExecutiveSummary(data: AppSnapshot) {
   const now = new Date()
@@ -22,5 +23,6 @@ export function exportExecutiveSummary(data: AppSnapshot) {
     styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [0,102,179] }, alternateRowStyles: { fillColor: [244,248,251] },
   })
   doc.setFontSize(8); doc.setTextColor(105,118,130); doc.text('Documento gerado pelo Cost Reduction Program V2 em modo demonstração.', 14, 194)
+  appendAnnualCredits(doc,data)
   doc.save(`cost-reduction-executive-summary-${year}.pdf`)
 }

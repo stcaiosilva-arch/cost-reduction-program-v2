@@ -1,7 +1,11 @@
 node_modules
+node_modules.recovery-*/
 dist
 .env
 .env.local
+src/mocks/local-db.json
+src/mocks/local-db.json.*.tmp
+src/mocks/local-db.json.*.bak
 *.log
 .DS_Store
 .vite
@@ -10,3 +14,6 @@ playwright-report/
 
 # Raw corporate workbook and authorized source export; bundled directory is versioned.
 /data/
+
+src/mocks/local-db.json.server.lock
+node_modules.recovery-*/

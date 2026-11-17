@@ -1,40 +1,37 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Bell, BellRing, Check, ChevronRight, Database, KeyRound, MonitorCog, Save, ShieldCheck, SlidersHorizontal, UploadCloud, UserCog, UserRound, Users } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { Bell, BellRing, Check } from 'lucide-react'
 import { useAppData } from '../../app/providers/DataProvider'
-import { activeProviderName } from '../../repositories'
-import { ErrorState, LoadingState } from '../../components/feedback/States'
+import { EmptyState, ErrorState, LoadingState } from '../../components/feedback/States'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { Card, CardHeader } from '../../components/ui/Card'
-import { Badge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
-import { Field, Input, Select } from '../../components/forms/Fields'
-import { DataTable, type Column } from '../../components/tables/DataTable'
 import { formatDate } from '../../lib/utils/formatters'
-import type { Profile } from '../../types/domain'
 
 export function NotificationsPage(){
-  const {data,loading}=useAppData(),[read,setRead]=useState<Set<string>>(new Set())
-  if(loading)return <LoadingState/>;if(!data)return <ErrorState message="Notificações indisponíveis."/>
-  const unread=data.notifications.filter((item)=>!item.read&&!read.has(item.id)).length
-  return <><PageHeader eyebrow="Central de alertas" title="Notificações" description="Acompanhe alterações, prazos e eventos importantes." actions={<Button variant="secondary" onClick={()=>setRead(new Set(data.notifications.map((item)=>item.id)))}><Check size={14}/>Marcar todas como lidas</Button>}/><div className="stat-strip"><div><span>Não lidas</span><strong>{unread}</strong></div><div><span>Críticas</span><strong>{data.notifications.filter((item)=>item.type==='critical').length}</strong></div><div><span>Atualizações</span><strong>{data.notifications.filter((item)=>item.type==='success').length}</strong></div><div><span>Total</span><strong>{data.notifications.length}</strong></div></div><Card><div className="space-y-2">{data.notifications.map((item)=>{const isRead=item.read||read.has(item.id);return <button key={item.id} onClick={()=>setRead((current)=>new Set([...current,item.id]))} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${isRead?'border-slate-100 bg-white opacity-70':'border-sky-100 bg-sky-50/50'}`}><span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-700">{isRead?<Bell size={17}/>:<BellRing size={17}/>}</span><div className="flex-1"><strong className="block text-[11px] text-slate-700">{item.title}</strong><p className="mt-1 text-[10px] text-slate-500">{item.message}</p></div><small className="text-[9px] text-slate-400">{formatDate(item.date)}</small></button>})}</div></Card></>
-}
-
-export function UsersPage(){
-  const {data,loading}=useAppData(),navigate=useNavigate();if(loading)return <LoadingState/>;if(!data)return <ErrorState message="Usuários indisponíveis."/>
-  const columns:Column<Profile>[]=[{key:'user',header:'Usuário',render:(profile)=><div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-sky-50 text-sky-700"><UserRound size={14}/></span><div><div className="table-primary">{profile.name}</div><div className="table-secondary">{profile.email}</div></div></div>},{key:'department',header:'Departamento',render:(profile)=>profile.department},{key:'role',header:'Perfil',render:(profile)=><Badge tone="blue">{profile.role}</Badge>},{key:'squad',header:'Squad',render:(profile)=>profile.squadId?data.squads.find((squad)=>squad.id===profile.squadId)?.name:'—'},{key:'status',header:'Status',render:(profile)=><Badge tone={profile.active?'green':'gray'}>{profile.active?'Ativo':'Inativo'}</Badge>},{key:'open',header:'',render:()=><ChevronRight size={14}/>}]
-  return <><PageHeader eyebrow="Administração" title="Usuários e permissões" description="Perfis centralizados no Supabase Auth e protegidos por RLS." actions={<Button onClick={()=>toast('Crie o usuário no Supabase Auth e defina seu perfil de acesso.')}><UserCog size={15}/>Convidar usuário</Button>}/><div className="kpi-grid"><div className="kpi-card"><div className="kpi-icon kpi-blue"><Users size={19}/></div><div className="kpi-copy"><span>Usuários ativos</span><strong>{data.profiles.filter((profile)=>profile.active).length}</strong><small>perfis cadastrados</small></div></div><div className="kpi-card"><div className="kpi-icon kpi-green"><ShieldCheck size={19}/></div><div className="kpi-copy"><span>Administradores</span><strong>{data.profiles.filter((profile)=>profile.role==='ADMIN').length}</strong><small>acesso completo</small></div></div></div><Card><DataTable columns={columns} rows={data.profiles} onRowClick={(profile)=>navigate(`/users/${profile.id}`)}/></Card></>
-}
-
-export function UserDetailPage(){
-  const {userId}=useParams(),{data,loading}=useAppData(),navigate=useNavigate();if(loading)return <LoadingState/>;const profile=data?.profiles.find((item)=>item.id===userId);if(!profile)return <ErrorState message="Usuário não encontrado."/>;const squad=data?.squads.find((item)=>item.id===profile.squadId)
-  return <><div className="mb-4"><Button variant="ghost" onClick={()=>navigate('/users')}><ArrowLeft size={15}/>Voltar para usuários</Button></div><div className="detail-hero"><div className="detail-meta"><Badge tone={profile.active?'green':'gray'}>{profile.active?'Ativo':'Inativo'}</Badge><Badge tone="blue">{profile.role}</Badge></div><h1>{profile.name}</h1><p>{profile.email} · {profile.department}</p></div><div className="detail-columns"><Card><CardHeader title="Dados do perfil"/><div className="info-list"><div><span>Nome</span><strong>{profile.name}</strong></div><div><span>E-mail</span><strong>{profile.email}</strong></div><div><span>Departamento</span><strong>{profile.department}</strong></div><div><span>Squad</span><strong>{squad?.name??'Acesso transversal'}</strong></div><div><span>Perfil de acesso</span><strong>{profile.role}</strong></div></div></Card><Card><CardHeader title="Permissões principais"/><div className="space-y-2">{['Visualizar dashboard','Acessar ideias','Exportar relatórios',...(profile.role==='ADMIN'?['Importar dados','Limpar dados de teste','Gerenciar usuários']:['Gerenciar ideias do Squad'])].map((item)=><div key={item} className="flex items-center gap-2 text-[10px] text-slate-600"><Check size={13} className="text-emerald-600"/>{item}</div>)}</div></Card></div></>
-}
-
-export function SettingsPage(){
-  const [section,setSection]=useState('general')
   const navigate=useNavigate()
-  const sections=[['general','Geral',SlidersHorizontal],['data','Dados e provider',Database],['security','Segurança',KeyRound],['appearance','Aparência',MonitorCog],['notifications','Notificações',Bell]] as const
-  return <><PageHeader eyebrow="Administração" title="Configurações" description="Preferências do ambiente, dados, segurança e comportamento do aplicativo." actions={section!=='data'?<Button onClick={()=>toast.success('Preferências salvas.')}><Save size={15}/>Salvar alterações</Button>:undefined}/><div className="settings-grid"><Card className="settings-nav">{sections.map(([id,label,Icon])=><button key={id} className={section===id?'active':''} onClick={()=>setSection(id)}><span className="flex items-center gap-2"><Icon size={15}/>{label}</span></button>)}</Card><div className="min-w-0">{section==='general'&&<Card><CardHeader title="Configurações gerais" subtitle="Identificação e parâmetros do programa"/><div className="form-grid"><Field label="Nome do programa"><Input defaultValue="Cost Reduction Program"/></Field><Field label="Área"><Input defaultValue="Production Control"/></Field><Field label="Ano de referência"><Select defaultValue="2026"><option>2026</option><option>2027</option></Select></Field><Field label="Meta anual (R$)"><Input type="number" defaultValue="15000000"/></Field></div></Card>}{section==='data'&&<div className="space-y-5"><Card><CardHeader title="Provider de dados" subtitle="Conexão centralizada do aplicativo"/><div className="rounded-xl border border-sky-200 bg-sky-50 p-4"><span className="text-[9px] font-bold uppercase text-sky-700">Provider atual</span><strong className="mt-1 block text-sm text-sky-900">{activeProviderName==='mock'?'Mock + IndexedDB':'Supabase conectado'}</strong><p className="mt-2 text-[10px] leading-5 text-slate-600">A carga de planilhas agora possui uma área própria no menu principal.</p><Button className="mt-3" onClick={()=>navigate('/data-import')}><UploadCloud size={15}/>Abrir importação de dados</Button></div></Card></div>}{section==='security'&&<Card><CardHeader title="Segurança e acesso" subtitle="Defesa em profundidade"/><div className="space-y-3">{['Supabase Auth para sessões reais','Permissões centralizadas na aplicação','Row Level Security no PostgreSQL','Audit logs para importações e resets'].map((item)=><div key={item} className="flex items-center gap-2 rounded-lg border border-slate-100 p-3 text-[10px] text-slate-600"><ShieldCheck size={15} className="text-emerald-600"/>{item}</div>)}</div></Card>}{section==='appearance'&&<Card><CardHeader title="Aparência" subtitle="Interface corporativa"/><div className="form-grid"><Field label="Densidade"><Select defaultValue="Equilibrada"><option>Compacta</option><option>Equilibrada</option><option>Confortável</option></Select></Field><Field label="Tema"><Select defaultValue="Claro corporativo"><option>Claro corporativo</option></Select></Field></div></Card>}{section==='notifications'&&<Card><CardHeader title="Preferências de notificação"/><div className="space-y-3">{['Ações próximas do prazo','Alteração de status de ideia','Validação pendente','Atualização de saving','Nova reunião'].map((item)=><label key={item} className="flex items-center justify-between rounded-lg border border-slate-100 p-3 text-[10px] font-semibold text-slate-600">{item}<input type="checkbox" defaultChecked/></label>)}</div></Card>}</div></div></>
+  const {data,loading,error,reload,markNotificationsRead}=useAppData()
+  const [busy,setBusy]=useState(false)
+  if(loading)return <LoadingState/>
+  if(!data)return <ErrorState message={error??'Notificações indisponíveis.'} retry={()=>void reload()}/>
+  const unread=data.notifications.filter(item=>!item.read).length
+
+  async function markRead(ids:string[]){
+    if(!ids.length)return
+    setBusy(true)
+    try{await markNotificationsRead(ids)}
+    catch(reason){toast.error(reason instanceof Error?reason.message:'Falha ao marcar notificações como lidas.')}
+    finally{setBusy(false)}
+  }
+
+  return <>
+    <PageHeader eyebrow="Central de alertas" title="Notificações" description="Acompanhe alterações, prazos e eventos importantes." actions={<Button variant="secondary" disabled={!unread||busy} onClick={()=>void markRead(data.notifications.filter(item=>!item.read).map(item=>item.id))}><Check size={14}/>Marcar todas como lidas</Button>}/>
+    {error&&<div role="alert" className="mb-4"><ErrorState message={error} retry={()=>void reload()}/></div>}
+    <div className="stat-strip"><div><span>Não lidas</span><strong>{unread}</strong></div><div><span>Críticas</span><strong>{data.notifications.filter(item=>item.type==='critical'&&!item.read).length}</strong></div><div><span>Atualizações</span><strong>{data.notifications.filter(item=>item.type==='success').length}</strong></div><div><span>Total</span><strong>{data.notifications.length}</strong></div></div>
+    <Card>{data.notifications.length===0?<EmptyState title="Nenhuma notificação" description="Novos avisos aparecerão aqui."/>:<div className="space-y-2">{data.notifications.map(item=><button key={item.id} disabled={busy} onClick={()=>{void (async()=>{await markRead(item.read?[]:[item.id]);if(item.href&&/^\/(users|actions|ideas\/[\w-]+|meetings\/[\w-]+)$/.test(item.href))navigate(item.href)})()}} className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left ${item.read?'border-slate-100 bg-white opacity-70':'border-sky-100 bg-sky-50/50'}`}><span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-700">{item.read?<Bell size={17}/>:<BellRing size={17}/>}</span><div className="flex-1"><strong className="block text-[11px] text-slate-700">{item.title}</strong><p className="mt-1 text-[10px] text-slate-500">{item.message}</p></div><small className="text-[9px] text-slate-400">{formatDate(item.date)}</small></button>)}</div>}</Card>
+  </>
 }
+
+export { UsersPage, UserDetailPage } from './UsersManagement'
+export { SettingsPage } from './SettingsPage'

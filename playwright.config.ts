@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/lan-pilot.spec.ts',
   outputDir: './test-results/playwright',
   fullyParallel: false,
   workers: 1,

@@ -24,4 +24,12 @@ describe('generateReportPdf', () => {
     generateReportPdf(mockSnapshot, { type: 'ideas', squadId: 'squad-1', ideaStatus: 'Com Saving Estimado (LI3)', ideaType: 'Package' })
     expect(mockSnapshot.ideas).toHaveLength(before)
   })
+
+  it('exporta ideia histórica sem datas ou saving conhecido e inclui crédito anual no executivo', async () => {
+    const data={...mockSnapshot,ideas:[{...mockSnapshot.ideas[0],createdAt:'',plannedImplementation:'',expectedSaving:0,expectedSavingKnown:false}],annualCredits:{year:2027,total:100,ideas:1,squads:[{squadId:'squad-1',value:1000,approved:100}]}}
+    const ideas=generateReportPdf(data,{type:'ideas'})
+    expect(ideas.blob.size).toBeGreaterThan(500)
+    const executive=generateReportPdf(data,{type:'executive-summary'})
+    expect(await executive.blob.text()).toContain('/Count 2')
+  })
 })

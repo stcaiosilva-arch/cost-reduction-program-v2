@@ -4,7 +4,7 @@ import { packageSchema } from '../lib/package/schema'
 import { calculate } from '../lib/package/calculate'
 import { packageManifest, sha256Bytes } from '../lib/package/manifest'
 import { exportPackageInWorker } from '../lib/package/export-client'
-import { isProgramManager, validatePackageContext } from '../lib/package/authorization'
+import { isProgramManager, requireStudioWriter, validatePackageContext } from '../lib/package/authorization'
 import { participantSnapshot, type PackageParticipant } from '../lib/package/participants'
 import { LocalParticipantRepository } from './participants.local'
 import type { EmployeeLink, IdeaSubmission, PackageContext, PackageExport, PackageRevision, StudioRepository } from '../types/studio'
@@ -46,10 +46,12 @@ export class LocalStudioRepository extends LocalParticipantRepository implements
     return idea
   }
   async savePackageRevision(input: {data:PackageData;context:PackageContext;idempotencyKey:string}, actor: Profile) {
+    requireStudioWriter(actor)
     validatePackageContext(input.context)
     const data=packageSchema.parse(input.data),employee=await this.employee(input.context.employeeId,{...actor,name:data.name},input.context.participant)
+    if(!isProgramManager(actor)&&employee.squadId!==actor.squadId)throw new Error('Você pode alterar somente seu Squad.')
     if(data.hmc!==(employee.hmc??'')||data.name!==employee.name)throw new Error('Confirme a identificação selecionada antes de salvar a revisão.')
-    if(input.context.ideaId && !await localDb.ideas.get(input.context.ideaId))throw new Error('Ideia vinculada não encontrada na base local.')
+    if(input.context.ideaId){const idea=await this.authorizeIdea(input.context.ideaId);if(!isProgramManager(actor)&&idea.squadId!==actor.squadId)throw new Error('Você pode alterar somente seu Squad.')}
     const result=calculate(data)
     return localDb.transaction('rw',localDb.packageRevisions,async()=>{
       const prior=await localDb.packageRevisions.where('[userId+idempotencyKey]').equals([actor.id,input.idempotencyKey]).first();if(prior)return prior
@@ -63,7 +65,9 @@ export class LocalStudioRepository extends LocalParticipantRepository implements
     return (ideaId?await localDb.packageRevisions.where('ideaId').equals(ideaId).toArray():await localDb.packageRevisions.where('userId').equals(actor.id).toArray()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))
   }
   async createStudioIdea(input: IdeaSubmission, actor: Profile) {
+    requireStudioWriter(actor)
     const employee=await this.employee(input.employeeId,{...actor,name:input.draft.owner},input.participant)
+    if(!isProgramManager(actor)&&employee.squadId!==actor.squadId)throw new Error('Você pode alterar somente seu Squad.')
     if(!await localDb.squads.get(employee.squadId))throw new Error('Squad não encontrado na base local. Confira o vínculo antes de criar a ideia.')
     if(!input.draft.title.trim()||!input.draft.description.trim()||input.draft.expectedSaving<0||!Number.isFinite(input.draft.expectedSaving))throw new Error('Preencha título, proposta e estimativa válida.')
     return localDb.transaction('rw',[localDb.ideas,localDb.dashboard,localDb.studioSubmissions,localDb.packageRevisions],async()=>{
@@ -84,10 +88,12 @@ export class LocalStudioRepository extends LocalParticipantRepository implements
     })
   }
   async copyPackageSaving(revisionId: string, actor: Profile) {
+    requireStudioWriter(actor)
     if(!actor.id)throw new Error('Sessão local indisponível.')
     const revision=await localDb.packageRevisions.get(revisionId)
     if(!revision?.ideaId||revision.result.annualSaving<0)throw new Error('Vincule a uma ideia e use uma estimativa não negativa.')
-    await this.authorizeIdea(revision.ideaId)
+    const linked=await this.authorizeIdea(revision.ideaId)
+    if(!isProgramManager(actor)&&linked.squadId!==actor.squadId)throw new Error('Você pode alterar somente seu Squad.')
     await localDb.transaction('rw',[localDb.ideas,localDb.dashboard],async()=>{
       const idea=await localDb.ideas.get(revision.ideaId!);if(!idea)throw new Error('Ideia não encontrada.')
       const updated={...idea,expectedSaving:revision.result.annualSaving,expectedSavingKnown:true,packageRevisionId:revision.id}

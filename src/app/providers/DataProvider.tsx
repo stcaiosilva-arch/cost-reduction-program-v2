@@ -4,17 +4,21 @@ import toast from 'react-hot-toast'
 import { dataService } from '../../services'
 import type { AppSnapshot, GeneratedReport, Idea, IdeaDraft, IdeaEvidence, IdeaEvidenceChanges, ImportCommitRequest, ImportJob, ImportPreview, Meeting, ProgramAction, ProgramImportPayload, ReportFilterRequest, ResetPreview, ResetResult } from '../../types/domain'
 import { useAuth } from './AuthProvider'
+import { isLanShared } from '../../lib/dataMode'
+import { lanRequest } from '../../services/lanTransport'
+import { scopeSnapshot } from '../../lib/permissions/scope'
 
 interface DataContextValue {
   data: AppSnapshot | null
   loading: boolean
   error: string | null
   reload: () => Promise<void>
+  markNotificationsRead: (ids:string[]) => Promise<void>
   createIdea: (draft: IdeaDraft) => Promise<Idea>
   updateIdea: (id: string, changes: Partial<Idea>) => Promise<Idea>
   getIdeaEvidence: (ideaId: string) => Promise<IdeaEvidence>
   saveIdeaEvidence: (ideaId: string, changes: IdeaEvidenceChanges) => Promise<IdeaEvidence>
-  addMeeting: (meeting: Meeting) => void
+  addMeeting: (meeting: Meeting) => Promise<void>
   updateAction: (id: string, changes: Partial<ProgramAction>) => void
   generateReport: (filters: ReportFilterRequest) => Promise<GeneratedReport>
   downloadReport: (report: GeneratedReport) => Promise<Blob>
@@ -40,7 +44,33 @@ export function DataProvider({ children }: { children: ReactNode }) {
     finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { void reload() }, [reload])
+  const markNotificationsRead=useCallback(async(ids:string[])=>{
+    if(!profile||!ids.length)return
+    await dataService.markNotificationsRead(ids,profile.id)
+    setData(current=>current?{...current,notifications:current.notifications.map(item=>ids.includes(item.id)?{...item,read:true,readBy:[...new Set([...(item.readBy??[]),profile.id])]}:item)}:current)
+  },[profile])
+
+  useEffect(() => { if(profile&&(profile.role!=='SQUAD_MEMBER'||profile.squadId))void reload();else {setData(null);setLoading(false)} }, [reload,profile])
+  useEffect(() => {
+    if(!isLanShared||!profile||(profile.role==='SQUAD_MEMBER'&&!profile.squadId))return
+    let disposed=false, running=false, dirty=false
+    const refresh=async()=>{
+      if(running){dirty=true;return}
+      running=true
+      try{
+        do {
+          dirty=false
+          const next=await dataService.getSnapshot()
+          if(!disposed){setError(null);setData(current=>current?{...next,ideas:next.ideas.map(idea=>{const old=current.ideas.find(i=>i.id===idea.id);return old&&JSON.stringify(old)===JSON.stringify(idea)?old:idea})}:next)}
+        }while(dirty&&!disposed)
+      }catch(reason){if(!disposed)setError(reason instanceof Error?reason.message:'Falha ao sincronizar banco LAN.')}
+      finally{running=false}
+    }
+    const stream=new EventSource('/api/local-db/events')
+    stream.onmessage=()=>{void refresh();window.dispatchEvent(new Event('lan-db-updated'))}
+    stream.onerror=()=>{if(!disposed)setError('Conexao com o servidor LAN interrompida. Tentando reconectar...')}
+    return()=>{disposed=true;stream.close()}
+  },[profile])
   useEffect(() => {
     const refresh=()=>{void dataService.getSnapshot().then(setData).catch(reason=>setError(reason instanceof Error?reason.message:'Falha ao atualizar os resultados MCE.'))}
     window.addEventListener('mce-updated',refresh)
@@ -50,14 +80,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const createIdea = useCallback(async (draft: IdeaDraft) => {
     const idea = await dataService.createIdea(draft)
-    setData((current) => current ? { ...current, ideas: [idea, ...current.ideas] } : current)
+    setData((current) => current ? { ...current, ideas: [idea, ...current.ideas.filter(item=>item.id!==idea.id)] } : current)
     toast.success('Ideia criada com sucesso.')
     return idea
   }, [])
 
   const updateIdea = useCallback(async (id: string, changes: Partial<Idea>) => {
     const idea = await dataService.updateIdea(id, changes)
-    setData((current) => current ? { ...current, ideas: current.ideas.map((item) => item.id === id ? { ...idea, attachments: item.attachments, comments: item.comments, history: item.history } : item) } : current)
+    setData((current) => current ? { ...current, ideas: current.ideas.map((item) => item.id === id ? idea : item) } : current)
     toast.success('Ideia atualizada.')
     return idea
   }, [])
@@ -71,12 +101,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return evidence
   }, [])
 
-  const addMeeting = useCallback((meeting: Meeting) => {
+  const addMeeting = useCallback(async (meeting: Meeting) => {
+    if(isLanShared){await lanRequest('', 'POST',{collection:'meetings',record:meeting});await reload();toast.success('Reuniao salva no servidor.');return}
     setData((current) => current ? { ...current, meetings: [meeting, ...current.meetings] } : current)
     toast.success('Reunião registrada na agenda.')
-  }, [])
+  }, [reload])
 
   const updateAction = useCallback((id: string, changes: Partial<ProgramAction>) => {
+    if(isLanShared){void lanRequest('', 'PUT',{collection:'actions',id,changes}).then(()=>toast.success('Acao salva no servidor.')).catch(reason=>toast.error(reason instanceof Error?reason.message:'Falha ao salvar acao.'));return}
     setData((current) => current ? { ...current, actions: current.actions.map((action) => action.id === id ? { ...action, ...changes } : action) } : current)
     toast.success('Ação atualizada.')
   }, [])
@@ -84,7 +116,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const generateReport = useCallback(async (filters: ReportFilterRequest) => {
     if (!data || !profile) throw new Error('Dados ou usuário indisponíveis.')
     try {
-      const report = await dataService.generateReport(data, filters, profile)
+      const report = await dataService.generateReport(scopeSnapshot(data, profile), filters, profile)
       setData((current) => current ? { ...current, generatedReports: [report, ...current.generatedReports.filter((item) => item.id !== report.id)] } : current)
       toast.success('Relatório gerado e arquivado.')
       return report
@@ -107,11 +139,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const resetTestData = useCallback(async (confirmation: string) => {
     const result = await dataService.resetTestData(confirmation)
     await reload()
-    toast.success('Dados de teste removidos.')
+    toast.success(isLanShared?'Banco compartilhado restaurado aos exemplos iniciais.':'Dados de teste removidos.')
     return result
   }, [reload])
 
-  const value = useMemo(() => ({ data, loading, error, reload, createIdea, updateIdea, getIdeaEvidence, saveIdeaEvidence, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData }), [data, loading, error, reload, createIdea, updateIdea, getIdeaEvidence, saveIdeaEvidence, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData])
+  const scopedData=useMemo(()=>data&&profile?scopeSnapshot(data,profile):null,[data,profile])
+  const value = useMemo(() => ({ data:scopedData, loading, error, reload, markNotificationsRead, createIdea, updateIdea, getIdeaEvidence, saveIdeaEvidence, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData }), [scopedData, loading, error, reload, markNotificationsRead, createIdea, updateIdea, getIdeaEvidence, saveIdeaEvidence, addMeeting, updateAction, generateReport, downloadReport, previewImport, commitImport, listImportHistory, getResetPreview, resetTestData])
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }
 

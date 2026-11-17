@@ -30,6 +30,12 @@ function ideaPayload(input:Partial<Idea>|IdeaDraft){
 export class SupabaseDataRepository extends SupabasePartVolumeRepository implements DataRepository {
   private ensureClient(){if(!supabase)throw new Error('Supabase não configurado. Confira o provider e as credenciais.');return supabase}
 
+  async markNotificationsRead(ids:string[]){
+    if(!ids.length)return
+    const {error}=await this.ensureClient().from('notifications').update({read_at:new Date().toISOString()}).in('id',ids)
+    if(error)throw error
+  }
+
   async getSnapshot():Promise<AppSnapshot>{
     const client=this.ensureClient()
     const [ideasResult,squadsResult,profilesResult,meetingsResult,actionsResult,mbiResult,notificationsResult,forecastsResult,actualsResult,reportsResult,attachmentsResult]=await Promise.all([
@@ -45,7 +51,7 @@ export class SupabaseDataRepository extends SupabasePartVolumeRepository impleme
     const forecasts=(forecastsResult.data??[]) as unknown as DbSaving[],actuals=(actualsResult.data??[]) as unknown as DbSaving[];let cumulativeTarget=0,cumulativeForecast=0,cumulativeActual=0
     const year=new Date().getFullYear(),annualTarget=squads.reduce((sum,squad)=>sum+squad.target,0)
     const monthlySavings=monthNames.map((month,index)=>{const prefix=`${year}-${String(index+1).padStart(2,'0')}`,forecast=forecasts.filter((row)=>row.reference_month.startsWith(prefix)).reduce((sum,row)=>sum+Number(row.forecast_value??0),0),actual=actuals.filter((row)=>row.reference_month.startsWith(prefix)).reduce((sum,row)=>sum+Number(row.actual_value??0),0),target=annualTarget/12;cumulativeTarget+=target;cumulativeForecast+=forecast;cumulativeActual+=actual;return{month,monthNumber:index+1,target,expected:forecast,forecast,actual,cumulativeTarget,cumulativeForecast,cumulativeActual}})
-    return{profiles,squads,ideas,monthlySavings,meetings,actions,mbi:((mbiResult.data??[]) as unknown as DbMbi[]).map((row)=>({id:row.id,ideaId:row.idea_id,status:row.status,owner:row.owner_name,plannedDate:row.planned_date,registeredAt:row.registered_at?.slice(0,10),pending:row.pending_reason??'',note:row.note??'',slaDays:row.sla_days})),notifications:((notificationsResult.data??[]) as unknown as DbNotification[]).map((row)=>({id:row.id,title:row.title,message:row.message,type:['info','success','warning','critical'].includes(row.notification_type)?row.notification_type as AppSnapshot['notifications'][number]['type']:'info',date:row.created_at.slice(0,10),read:Boolean(row.read_at)})),generatedReports:((reportsResult.data??[]) as unknown as DbGeneratedReport[]).map(mapGeneratedReport)}
+    return{profiles,squads,ideas,monthlySavings,meetings,actions,mbi:((mbiResult.data??[]) as unknown as DbMbi[]).map((row)=>({id:row.id,ideaId:row.idea_id,status:row.status,owner:row.owner_name,plannedDate:row.planned_date,registeredAt:row.registered_at?.slice(0,10),pending:row.pending_reason??'',note:row.note??'',slaDays:row.sla_days})),notifications:((notificationsResult.data??[]) as unknown as DbNotification[]).map((row)=>({id:row.id,title:row.title,message:row.message,type:['info','success','warning','critical'].includes(row.notification_type)?row.notification_type as AppSnapshot['notifications'][number]['type']:'info',date:row.created_at.slice(0,10),read:Boolean(row.read_at),recipientId:(row as DbNotification & {recipient_id?:string}).recipient_id})),generatedReports:((reportsResult.data??[]) as unknown as DbGeneratedReport[]).map(mapGeneratedReport)}
   }
 
   async createIdea(draft:IdeaDraft){const{data,error}=await this.ensureClient().from('ideas').insert(ideaPayload(draft)).select().single();if(error){if(error.code==='23505'&&error.message.includes('mbi_id'))throw new Error('Este MBI já está vinculado a outra ideia.');throw error}return mapIdea(data as unknown as DbIdea)}

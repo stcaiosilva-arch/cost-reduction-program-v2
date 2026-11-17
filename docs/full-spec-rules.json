@@ -1,0 +1,36 @@
+{
+  "status": "reference-requires-validation-against-current-ppl",
+  "source": "User-supplied Full Spec Code screenshot and corrections on 2026-11-13",
+  "modelIndex": {
+    "example": "GHS6K2GFF",
+    "segments": [
+      { "name": "project", "offset": 0, "length": 2 },
+      { "name": "body", "offset": 2, "length": 2 },
+      { "name": "engineCapacity", "offset": 4, "length": 2 },
+      { "name": "engineType", "offset": 6, "length": 1 },
+      { "name": "fuel", "offset": 7, "length": 1 },
+      { "name": "transmission", "offset": 8, "length": 1 }
+    ]
+  },
+  "project": { "GH": "BR2", "JB": "SU2b", "1P": "BC4b" },
+  "excludedCurrentProjectTokens": ["XCV"],
+  "legacyProject": { "CV": "CRETA" },
+  "legacyProjectPolicy": "Preserve historical records; validate representation of CV/XCV in actual SAP project field before current-production filtering.",
+  "body": { "S4": "4DR SEDAN", "S6": "5DR HATCH", "W5": "5DR WAGON" },
+  "engineCapacity": { "K2": "1.0 KAPPA", "K5": "1.0 KAPPA PE", "D2": "1.6 GAMMA", "D5": "1.6 GAMMA II", "D6": "1.5 GAMMA-II", "2G": "2.0 NU", "2J": "2.0 NU PE" },
+  "engineType": { "6": "DOHC MPI", "G": "TGDI" },
+  "fuel": { "1": "ULD GASOLINE", "F": "FLEX FUEL FFV" },
+  "transmission": { "5": "5MT", "7": "6MT", "F": "6AT", "V": "CVT", "U": "DCT" },
+  "nationDealer": { "B01A": "ARGENTINA", "B04A": "BOLIVIA", "B05A": "BRAZIL", "B08A": "COLOMBIA", "B20A": "MEXICO", "B23A": "PARAGUAY", "B27A": "URUGUAY" },
+  "modelYearReferenceOnly": { "M": 2021, "N": 2022, "P": 2023, "R": 2024, "S": 2025 },
+  "ocnGradeFirstCharacterReferenceOnly": { "S": "L", "P": "PGL", "D": "GL", "G": "GLS" },
+  "fullSpecExample": { "modelYear": "N", "nationDealer": "B05A", "modelIndex": "GHS6K2GFF", "specialCar": "BS0", "ocn": "G156", "version": "03", "exteriorColor": "R2T", "interiorColor": "NNB" },
+  "notes": [
+    "Offsets apply only to the model-index example; full SAP field layout is still unverified.",
+    "OCN is a separate field and cannot be inferred solely from modelIndex.",
+    "Unknown codes must remain unresolved rather than matching all configurations.",
+    "Do not infer a BC4b CUV body code from the outdated screenshot.",
+    "Flex is a vehicle capability, not separate actual gasoline and ethanol production.",
+    "These reference rules are not automatically loaded into the application."
+  ]
+}

@@ -6,7 +6,7 @@ import type { Profile } from '../types/domain'
 import type { MceConfiguration, MceSaveMonthRequest } from '../types/mce'
 import { LocalMceRepository } from './mce.repository'
 
-const actor: Profile = { id: 'manager', name: 'Manager', email: 'manager@example.com', role: 'PRODUCTION_CONTROL', department: 'PC', active: true }
+const actor: Profile = { id: 'manager', name: 'Manager', email: 'manager@example.com', role: 'ADMIN', department: 'PC', active: true }
 const base: MceConfiguration = {
   ideaId: 'idea-1', method: 'volume', annualSaving: 1200, annualVolume: 120,
   epiDate: '2026-02-10', bpYear: 2026, monthlyVolumes: Array(12).fill(10), monthlyValues: Array(12).fill(0),

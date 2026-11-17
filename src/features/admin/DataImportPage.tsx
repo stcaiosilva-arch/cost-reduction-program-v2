@@ -1,11 +1,16 @@
 import { CheckCircle2, Database } from 'lucide-react'
+import { useState } from 'react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Card } from '../../components/ui/Card'
 import { activeProviderName } from '../../repositories'
 import { DataImportWizard } from './DataImportWizard'
+import { HistoricalImportPanel } from './HistoricalImportPanel'
+import { Button } from '../../components/ui/Button'
 
 export default function DataImportPage() {
   const connected = activeProviderName === 'supabase'
+  const shared = activeProviderName === 'lan'
+  const [mode,setMode]=useState<'history'|'general'>('history')
 
   return <>
     <PageHeader
@@ -21,9 +26,9 @@ export default function DataImportPage() {
         </span>
         <div>
           <span className={`text-[9px] font-bold uppercase ${connected ? 'text-emerald-700' : 'text-sky-700'}`}>Destino da importação</span>
-          <strong className="mt-1 block text-sm text-slate-800">{connected ? 'Supabase conectado' : 'Base local de testes'}</strong>
+          <strong className="mt-1 block text-sm text-slate-800">{shared ? 'Banco local compartilhado na rede LAN' : connected ? 'Supabase conectado' : 'Base local de testes'}</strong>
           <p className="mt-1 text-[10px] leading-5 text-slate-500">
-            {connected
+            {shared ? 'A preparação histórica é compartilhada. Somente grupos homologados entram no catálogo, com origem preservada e backup antes da carga.' : connected
               ? 'A planilha será validada pelo banco e só será gravada depois da sua confirmação.'
               : 'Os dados importados ficam somente neste navegador e permanecem disponíveis até a limpeza manual.'}
           </p>
@@ -32,6 +37,7 @@ export default function DataImportPage() {
       </div>
     </Card>
 
-    <div className="mt-5"><DataImportWizard/></div>
+    {shared&&<div className="mt-4 flex gap-2"><Button variant={mode==='history'?'primary':'secondary'} onClick={()=>setMode('history')}>Histórico de ideias</Button><Button variant={mode==='general'?'primary':'secondary'} onClick={()=>setMode('general')}>Importador geral</Button></div>}
+    <div className="mt-5">{shared&&mode==='history' ? <HistoricalImportPanel/> : <DataImportWizard/>}</div>
   </>
 }

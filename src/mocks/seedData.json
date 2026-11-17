@@ -1,0 +1,2968 @@
+{
+  "profiles": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "Ana Administradora",
+      "email": "admin@sandbox.local",
+      "role": "ADMIN",
+      "squadId": "squad-1",
+      "department": "Production Control",
+      "active": true,
+      "avatarUrl": "/favicon-32x32.png"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "name": "Paulo Controle",
+      "email": "controle@sandbox.local",
+      "role": "PRODUCTION_CONTROL",
+      "squadId": "squad-1",
+      "department": "Production Control",
+      "active": true,
+      "avatarUrl": "/favicon-32x32.png"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "name": "Luiza Lider",
+      "email": "lider@sandbox.local",
+      "role": "SQUAD_LEADER",
+      "squadId": "squad-1",
+      "department": "SPEC",
+      "active": true,
+      "avatarUrl": "/favicon-32x32.png"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "name": "Marcos Membro",
+      "email": "membro@sandbox.local",
+      "role": "SQUAD_MEMBER",
+      "squadId": "squad-1",
+      "department": "Materials",
+      "active": true,
+      "avatarUrl": "/favicon-32x32.png"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "name": "Vera Consulta",
+      "email": "viewer@sandbox.local",
+      "role": "VIEWER",
+      "squadId": "squad-1",
+      "department": "Quality Assurance",
+      "active": true,
+      "avatarUrl": "/favicon-32x32.png"
+    }
+  ],
+  "squads": [
+    {
+      "id": "squad-1",
+      "name": "SQUAD 01",
+      "leader": "Lucas Alfonso Brigatto",
+      "members": [
+        {
+          "id": "member-1-1",
+          "name": "Lucas Alfonso Brigatto",
+          "department": "SPEC",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-1-2",
+          "name": "Felipe Vizentin Maia",
+          "department": "Materials",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-1-3",
+          "name": "Lucas Almeida Franco",
+          "department": "PCP",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-1-4",
+          "name": "Matheus de Lima Macedo",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        },
+        {
+          "id": "member-1-5",
+          "name": "Arthur Locatelli Santurbano",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP"
+      ],
+      "target": 1500000,
+      "saving": 448000,
+      "ideasCount": 4,
+      "approvedCount": 1,
+      "implementedCount": 0,
+      "meetingsCount": 5,
+      "openActions": 1,
+      "performance": 30
+    },
+    {
+      "id": "squad-2",
+      "name": "SQUAD 02",
+      "leader": "Sergio Henrique Pinto",
+      "members": [
+        {
+          "id": "member-2-1",
+          "name": "Sergio Henrique Pinto",
+          "department": "Materials",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-2-2",
+          "name": "Thierry Franco Monteiro",
+          "department": "PCP",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-2-3",
+          "name": "Gabriel Mendes Gozzer",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-2-4",
+          "name": "Caio Marchesani Schoereder",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        },
+        {
+          "id": "member-2-5",
+          "name": "Lucas de Oliveira Rodrigues",
+          "department": "SPEC",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-2-6",
+          "name": "Rayan Queiroz Harder",
+          "department": "Materials",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP",
+        "Quality Assurance"
+      ],
+      "target": 1575000,
+      "saving": 603000,
+      "ideasCount": 5,
+      "approvedCount": 2,
+      "implementedCount": 1,
+      "meetingsCount": 6,
+      "openActions": 2,
+      "performance": 38
+    },
+    {
+      "id": "squad-3",
+      "name": "SQUAD 03",
+      "leader": "Leandro Zaidan Nunes",
+      "members": [
+        {
+          "id": "member-3-1",
+          "name": "Leandro Zaidan Nunes",
+          "department": "PCP",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-3-2",
+          "name": "Jessica Pereira da Silva",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-3-3",
+          "name": "Felipe Freire Ramos",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-3-4",
+          "name": "Tiago da Silva de Lara",
+          "department": "SPEC",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        },
+        {
+          "id": "member-3-5",
+          "name": "Julio Cesar Barreiro de Lima",
+          "department": "Materials",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP",
+        "Quality Assurance",
+        "Cost Optimization"
+      ],
+      "target": 1650000,
+      "saving": 372000,
+      "ideasCount": 6,
+      "approvedCount": 3,
+      "implementedCount": 2,
+      "meetingsCount": 7,
+      "openActions": 3,
+      "performance": 23
+    },
+    {
+      "id": "squad-4",
+      "name": "SQUAD 04",
+      "leader": "Debora Vitoria Oliveira Medeiros",
+      "members": [
+        {
+          "id": "member-4-1",
+          "name": "Debora Vitoria Oliveira Medeiros",
+          "department": "Quality Assurance",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-4-2",
+          "name": "Ramon Victor Fortes",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-4-3",
+          "name": "Ricardo Martins dos Santos",
+          "department": "SPEC",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-4-4",
+          "name": "Linda Helena Coutinho Andraues",
+          "department": "Materials",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        },
+        {
+          "id": "member-4-5",
+          "name": "Felipe Gregolin",
+          "department": "PCP",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP"
+      ],
+      "target": 1725000,
+      "saving": 520000,
+      "ideasCount": 4,
+      "approvedCount": 1,
+      "implementedCount": 0,
+      "meetingsCount": 8,
+      "openActions": 4,
+      "performance": 30
+    },
+    {
+      "id": "squad-5",
+      "name": "SQUAD 05",
+      "leader": "Thiago Cazemiro Almeida Pina",
+      "members": [
+        {
+          "id": "member-5-1",
+          "name": "Thiago Cazemiro Almeida Pina",
+          "department": "Cost Optimization",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-5-2",
+          "name": "Raphael Garcia Domingues",
+          "department": "SPEC",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-5-3",
+          "name": "Maria Fernanda Baptista de Oliveira",
+          "department": "Materials",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-5-4",
+          "name": "Levi Buck Borges",
+          "department": "PCP",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        },
+        {
+          "id": "member-5-5",
+          "name": "Rafael Tezoto",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-5-6",
+          "name": "Kaue Rossato",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP",
+        "Quality Assurance"
+      ],
+      "target": 1800000,
+      "saving": 1026000,
+      "ideasCount": 5,
+      "approvedCount": 2,
+      "implementedCount": 1,
+      "meetingsCount": 9,
+      "openActions": 1,
+      "performance": 57
+    },
+    {
+      "id": "squad-6",
+      "name": "SQUAD 06",
+      "leader": "Douglas Demaret Black Neto",
+      "members": [
+        {
+          "id": "member-6-1",
+          "name": "Douglas Demaret Black Neto",
+          "department": "SPEC",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-6-2",
+          "name": "Giovanni Gustavo Gobbo",
+          "department": "Materials",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-6-3",
+          "name": "Henrique Zandoná Berto",
+          "department": "PCP",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-6-4",
+          "name": "Lucas Dias do Val",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        },
+        {
+          "id": "member-6-5",
+          "name": "Eric Tadeu Reis",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP",
+        "Quality Assurance",
+        "Cost Optimization"
+      ],
+      "target": 1900000,
+      "saving": 1582177.42,
+      "ideasCount": 6,
+      "approvedCount": 3,
+      "implementedCount": 2,
+      "meetingsCount": 10,
+      "openActions": 2,
+      "performance": 83
+    },
+    {
+      "id": "squad-7",
+      "name": "SQUAD 07",
+      "leader": "Daniela Resende Lima",
+      "members": [
+        {
+          "id": "member-7-1",
+          "name": "Daniela Resende Lima",
+          "department": "Materials",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-7-2",
+          "name": "Monique de Godoi Ribeiro",
+          "department": "PCP",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-7-3",
+          "name": "Rodrigo Carradore",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        },
+        {
+          "id": "member-7-4",
+          "name": "Moises Kwon",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-04-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP"
+      ],
+      "target": 1950000,
+      "saving": 319000,
+      "ideasCount": 4,
+      "approvedCount": 1,
+      "implementedCount": 0,
+      "meetingsCount": 11,
+      "openActions": 3,
+      "performance": 16
+    },
+    {
+      "id": "squad-8",
+      "name": "SQUAD 08",
+      "leader": "Samuel de Francisco Lazarim",
+      "members": [
+        {
+          "id": "member-8-1",
+          "name": "Samuel de Francisco Lazarim",
+          "department": "PCP",
+          "role": "Líder",
+          "active": true,
+          "joinedAt": "2026-01-01"
+        },
+        {
+          "id": "member-8-2",
+          "name": "Fabio Giordani",
+          "department": "Quality Assurance",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-02-01"
+        },
+        {
+          "id": "member-8-3",
+          "name": "Henrique Zandoná Berto",
+          "department": "Cost Optimization",
+          "role": "Membro",
+          "active": true,
+          "joinedAt": "2026-03-01"
+        }
+      ],
+      "departments": [
+        "SPEC",
+        "Materials",
+        "PCP",
+        "Quality Assurance"
+      ],
+      "target": 2025000,
+      "saving": 411000,
+      "ideasCount": 5,
+      "approvedCount": 2,
+      "implementedCount": 1,
+      "meetingsCount": 12,
+      "openActions": 4,
+      "performance": 20
+    }
+  ],
+  "ideas": [
+    {
+      "id": "idea-1",
+      "title": "Otimização de embalagem Latch Tailgate HS525P10",
+      "description": "Oportunidade identificada pelo SQUAD 01 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Package",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-1",
+      "department": "SPEC",
+      "owner": "Felipe Vizentin Maia",
+      "creator": "Lucas Alfonso Brigatto",
+      "expectedSaving": 95000,
+      "approvedSaving": 0,
+      "forecastSaving": 22800,
+      "actualSaving": 0,
+      "createdAt": "2026-01-01",
+      "plannedImplementation": "2026-04-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Baixa",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 0,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-0-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-01-01",
+          "author": "Lucas Alfonso Brigatto",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-2",
+      "mbiId": "MBI-2-2026-0002",
+      "title": "Conversão de fornecedor local para brackets",
+      "description": "Oportunidade identificada pelo SQUAD 02 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Parts",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-2",
+      "department": "Materials",
+      "owner": "Gabriel Mendes Gozzer",
+      "creator": "Sergio Henrique Pinto",
+      "expectedSaving": 138111,
+      "approvedSaving": 0,
+      "forecastSaving": 33147,
+      "actualSaving": 0,
+      "createdAt": "2026-02-02",
+      "submittedAt": "2026-02-06",
+      "plannedImplementation": "2026-05-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Média",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 1,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-1-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-02-01",
+          "author": "Sergio Henrique Pinto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-1-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-02-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-3",
+      "mbiId": "MBI-3-2026-0003",
+      "title": "Redução de espessura do separador plástico",
+      "description": "Oportunidade identificada pelo SQUAD 03 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Process",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-3",
+      "department": "PCP",
+      "owner": "Tiago da Silva de Lara",
+      "creator": "Leandro Zaidan Nunes",
+      "expectedSaving": 181222,
+      "approvedSaving": 0,
+      "forecastSaving": 43493,
+      "actualSaving": 0,
+      "createdAt": "2026-03-03",
+      "submittedAt": "2026-03-07",
+      "plannedImplementation": "2026-06-15",
+      "validation": "Validação técnica específica",
+      "priority": "Alta",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 2,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-2-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-03-01",
+          "author": "Leandro Zaidan Nunes",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-2-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-03-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-4",
+      "mbiId": "MBI-4-2026-0004",
+      "title": "Aumento da ocupação de containers CKD",
+      "description": "Oportunidade identificada pelo SQUAD 04 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Package",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-4",
+      "department": "Quality Assurance",
+      "owner": "Felipe Gregolin",
+      "creator": "Debora Vitoria Oliveira Medeiros",
+      "expectedSaving": 224333,
+      "approvedSaving": 204143,
+      "forecastSaving": 183729,
+      "actualSaving": 0,
+      "createdAt": "2026-04-04",
+      "submittedAt": "2026-04-08",
+      "plannedImplementation": "2026-07-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Crítica",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 3,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-3-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-04-01",
+          "author": "Debora Vitoria Oliveira Medeiros",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-3-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-04-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-5",
+      "title": "Otimização da rota interna de abastecimento",
+      "description": "Oportunidade identificada pelo SQUAD 05 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Parts",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-5",
+      "department": "Cost Optimization",
+      "owner": "Kaue Rossato",
+      "creator": "Thiago Cazemiro Almeida Pina",
+      "expectedSaving": 267444,
+      "approvedSaving": 243374,
+      "forecastSaving": 175229,
+      "actualSaving": 136679,
+      "createdAt": "2026-05-05",
+      "submittedAt": "2026-05-09",
+      "plannedImplementation": "2026-08-15",
+      "actualImplementation": "2026-07-12",
+      "validation": "Validação via EO Approval",
+      "priority": "Baixa",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 4,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-4-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-05-01",
+          "author": "Thiago Cazemiro Almeida Pina",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-4-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-05-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-6",
+      "mbiId": "MBI-6-2026-0006",
+      "title": "Reutilização de racks metálicos retornáveis",
+      "description": "Oportunidade identificada pelo SQUAD 06 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Process",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-6",
+      "department": "SPEC",
+      "owner": "Giovanni Gustavo Gobbo",
+      "creator": "Douglas Demaret Black Neto",
+      "expectedSaving": 310555,
+      "approvedSaving": 0,
+      "forecastSaving": 74533,
+      "actualSaving": 0,
+      "createdAt": "2026-06-06",
+      "plannedImplementation": "2026-09-15",
+      "validation": "Validação técnica específica",
+      "priority": "Média",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 5,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-5-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-06-01",
+          "author": "Douglas Demaret Black Neto",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-7",
+      "mbiId": "MBI-7-2026-0007",
+      "title": "Redução de filme stretch no sequenciamento",
+      "description": "Oportunidade identificada pelo SQUAD 07 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Package",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-7",
+      "department": "Materials",
+      "owner": "Moises Kwon",
+      "creator": "Daniela Resende Lima",
+      "expectedSaving": 353666,
+      "approvedSaving": 0,
+      "forecastSaving": 84880,
+      "actualSaving": 0,
+      "createdAt": "2026-07-07",
+      "submittedAt": "2026-07-11",
+      "plannedImplementation": "2026-10-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Alta",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 0,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-6-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-07-01",
+          "author": "Daniela Resende Lima",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-6-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-07-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-8",
+      "mbiId": "MBI-8-2026-0008",
+      "title": "Padronização de caixas para peças pequenas",
+      "description": "Oportunidade identificada pelo SQUAD 08 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Parts",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-8",
+      "department": "PCP",
+      "owner": "Henrique Zandoná Berto",
+      "creator": "Samuel de Francisco Lazarim",
+      "expectedSaving": 396777,
+      "approvedSaving": 0,
+      "forecastSaving": 95226,
+      "actualSaving": 0,
+      "createdAt": "2026-08-08",
+      "submittedAt": "2026-08-12",
+      "plannedImplementation": "2026-11-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Crítica",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 1,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-7-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-08-01",
+          "author": "Samuel de Francisco Lazarim",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-7-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-08-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-9",
+      "title": "Eliminação de proteção secundária do console",
+      "description": "Oportunidade identificada pelo SQUAD 01 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Process",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-1",
+      "department": "Quality Assurance",
+      "owner": "Arthur Locatelli Santurbano",
+      "creator": "Lucas Alfonso Brigatto",
+      "expectedSaving": 439888,
+      "approvedSaving": 400298,
+      "forecastSaving": 288215,
+      "actualSaving": 0,
+      "createdAt": "2026-01-09",
+      "submittedAt": "2026-01-13",
+      "plannedImplementation": "2026-04-15",
+      "validation": "Validação técnica específica",
+      "priority": "Baixa",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 2,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-8-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-01-01",
+          "author": "Lucas Alfonso Brigatto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-8-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-01-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-10",
+      "mbiId": "MBI-2-2026-0010",
+      "title": "Melhoria do fator de ocupação SU2B",
+      "description": "Oportunidade identificada pelo SQUAD 02 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Package",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-2",
+      "department": "Cost Optimization",
+      "owner": "Lucas de Oliveira Rodrigues",
+      "creator": "Sergio Henrique Pinto",
+      "expectedSaving": 482999,
+      "approvedSaving": 439529,
+      "forecastSaving": 342833,
+      "actualSaving": 267410,
+      "createdAt": "2026-02-10",
+      "submittedAt": "2026-02-14",
+      "plannedImplementation": "2026-05-15",
+      "actualImplementation": "2026-04-12",
+      "validation": "Validação via SAP Containers",
+      "priority": "Média",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 3,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-9-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-02-01",
+          "author": "Sergio Henrique Pinto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-9-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-02-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-11",
+      "mbiId": "MBI-3-2026-0011",
+      "title": "Redução de custo do label de identificação",
+      "description": "Oportunidade identificada pelo SQUAD 03 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Parts",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-3",
+      "department": "SPEC",
+      "owner": "Jessica Pereira da Silva",
+      "creator": "Leandro Zaidan Nunes",
+      "expectedSaving": 526110,
+      "approvedSaving": 0,
+      "forecastSaving": 126266,
+      "actualSaving": 0,
+      "createdAt": "2026-03-11",
+      "plannedImplementation": "2026-06-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Alta",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 4,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-10-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-03-01",
+          "author": "Leandro Zaidan Nunes",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-12",
+      "mbiId": "MBI-4-2026-0012",
+      "title": "Aumento de peças por pallet door trim",
+      "description": "Oportunidade identificada pelo SQUAD 04 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Process",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-4",
+      "department": "Materials",
+      "owner": "Ricardo Martins dos Santos",
+      "creator": "Debora Vitoria Oliveira Medeiros",
+      "expectedSaving": 569221,
+      "approvedSaving": 0,
+      "forecastSaving": 136613,
+      "actualSaving": 0,
+      "createdAt": "2026-04-12",
+      "submittedAt": "2026-04-16",
+      "plannedImplementation": "2026-07-15",
+      "validation": "Validação técnica específica",
+      "priority": "Crítica",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 5,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-11-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-04-01",
+          "author": "Debora Vitoria Oliveira Medeiros",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-11-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-04-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-13",
+      "title": "Conversão de material importado para nacional",
+      "description": "Oportunidade identificada pelo SQUAD 05 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Package",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-5",
+      "department": "PCP",
+      "owner": "Raphael Garcia Domingues",
+      "creator": "Thiago Cazemiro Almeida Pina",
+      "expectedSaving": 122332,
+      "approvedSaving": 0,
+      "forecastSaving": 29360,
+      "actualSaving": 0,
+      "createdAt": "2026-05-13",
+      "submittedAt": "2026-05-17",
+      "plannedImplementation": "2026-08-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Baixa",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 0,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-12-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-05-01",
+          "author": "Thiago Cazemiro Almeida Pina",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-12-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-05-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-14",
+      "mbiId": "MBI-6-2026-0014",
+      "title": "Redução do ciclo de conferência logística",
+      "description": "Oportunidade identificada pelo SQUAD 06 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Parts",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-6",
+      "department": "Quality Assurance",
+      "owner": "Eric Tadeu Reis",
+      "creator": "Douglas Demaret Black Neto",
+      "expectedSaving": 165443,
+      "approvedSaving": 150553,
+      "forecastSaving": 117431,
+      "actualSaving": 0,
+      "createdAt": "2026-06-14",
+      "submittedAt": "2026-06-18",
+      "plannedImplementation": "2026-09-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Média",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 1,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-13-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-06-01",
+          "author": "Douglas Demaret Black Neto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-13-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-06-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-15",
+      "mbiId": "MBI-7-2026-0015",
+      "title": "Otimização de embalagem do rear bumper",
+      "description": "Oportunidade identificada pelo SQUAD 07 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Process",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-7",
+      "department": "Cost Optimization",
+      "owner": "Moises Kwon",
+      "creator": "Daniela Resende Lima",
+      "expectedSaving": 208554,
+      "approvedSaving": 189784,
+      "forecastSaving": 159419,
+      "actualSaving": 124347,
+      "createdAt": "2026-07-15",
+      "submittedAt": "2026-07-19",
+      "plannedImplementation": "2026-10-15",
+      "actualImplementation": "2026-09-12",
+      "validation": "Validação técnica específica",
+      "priority": "Alta",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 2,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-14-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-07-01",
+          "author": "Daniela Resende Lima",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-14-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-07-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-16",
+      "mbiId": "MBI-8-2026-0016",
+      "title": "Rebalanceamento da janela de recebimento",
+      "description": "Oportunidade identificada pelo SQUAD 08 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Package",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-8",
+      "department": "SPEC",
+      "owner": "Fabio Giordani",
+      "creator": "Samuel de Francisco Lazarim",
+      "expectedSaving": 251665,
+      "approvedSaving": 0,
+      "forecastSaving": 60400,
+      "actualSaving": 0,
+      "createdAt": "2026-08-16",
+      "plannedImplementation": "2026-11-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Crítica",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 3,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-15-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-08-01",
+          "author": "Samuel de Francisco Lazarim",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-17",
+      "title": "Redução de espuma protetora no head lamp",
+      "description": "Oportunidade identificada pelo SQUAD 01 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Parts",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-1",
+      "department": "Materials",
+      "owner": "Lucas Almeida Franco",
+      "creator": "Lucas Alfonso Brigatto",
+      "expectedSaving": 294776,
+      "approvedSaving": 0,
+      "forecastSaving": 70746,
+      "actualSaving": 0,
+      "createdAt": "2026-01-17",
+      "submittedAt": "2026-01-21",
+      "plannedImplementation": "2026-04-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Baixa",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 4,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-16-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-01-01",
+          "author": "Lucas Alfonso Brigatto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-16-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-01-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-18",
+      "mbiId": "MBI-2-2026-0018",
+      "title": "Novo arranjo de cargas milk run",
+      "description": "Oportunidade identificada pelo SQUAD 02 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Process",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-2",
+      "department": "PCP",
+      "owner": "Sergio Henrique Pinto",
+      "creator": "Sergio Henrique Pinto",
+      "expectedSaving": 337887,
+      "approvedSaving": 0,
+      "forecastSaving": 81093,
+      "actualSaving": 0,
+      "createdAt": "2026-02-18",
+      "submittedAt": "2026-02-22",
+      "plannedImplementation": "2026-05-15",
+      "validation": "Validação técnica específica",
+      "priority": "Média",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 5,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-17-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-02-01",
+          "author": "Sergio Henrique Pinto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-17-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-02-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-19",
+      "mbiId": "MBI-3-2026-0019",
+      "title": "Consolidação de fornecedores no inbound",
+      "description": "Oportunidade identificada pelo SQUAD 03 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Package",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-3",
+      "department": "Quality Assurance",
+      "owner": "Julio Cesar Barreiro de Lima",
+      "creator": "Leandro Zaidan Nunes",
+      "expectedSaving": 380998,
+      "approvedSaving": 346708,
+      "forecastSaving": 291235,
+      "actualSaving": 0,
+      "createdAt": "2026-03-19",
+      "submittedAt": "2026-03-23",
+      "plannedImplementation": "2026-06-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Alta",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 0,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-18-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-03-01",
+          "author": "Leandro Zaidan Nunes",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-18-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-03-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-20",
+      "mbiId": "MBI-4-2026-0020",
+      "title": "Redução de descarte de divisórias PP",
+      "description": "Oportunidade identificada pelo SQUAD 04 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Parts",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-4",
+      "department": "Cost Optimization",
+      "owner": "Debora Vitoria Oliveira Medeiros",
+      "creator": "Debora Vitoria Oliveira Medeiros",
+      "expectedSaving": 424109,
+      "approvedSaving": 385939,
+      "forecastSaving": 347345,
+      "actualSaving": 270929,
+      "createdAt": "2026-04-20",
+      "submittedAt": "2026-04-24",
+      "plannedImplementation": "2026-07-15",
+      "actualImplementation": "2026-06-12",
+      "validation": "Validação via EO Approval",
+      "priority": "Crítica",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 1,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-19-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-04-01",
+          "author": "Debora Vitoria Oliveira Medeiros",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-19-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-04-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-21",
+      "title": "Aumento da camada por case tailgate",
+      "description": "Oportunidade identificada pelo SQUAD 05 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Process",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-5",
+      "department": "SPEC",
+      "owner": "Levi Buck Borges",
+      "creator": "Thiago Cazemiro Almeida Pina",
+      "expectedSaving": 467220,
+      "approvedSaving": 0,
+      "forecastSaving": 112133,
+      "actualSaving": 0,
+      "createdAt": "2026-05-21",
+      "plannedImplementation": "2026-08-15",
+      "validation": "Validação técnica específica",
+      "priority": "Baixa",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 2,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-20-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-05-01",
+          "author": "Thiago Cazemiro Almeida Pina",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-22",
+      "mbiId": "MBI-6-2026-0022",
+      "title": "Revisão da frequência de coleta JIT",
+      "description": "Oportunidade identificada pelo SQUAD 06 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Package",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-6",
+      "department": "Materials",
+      "owner": "Henrique Zandoná Berto",
+      "creator": "Douglas Demaret Black Neto",
+      "expectedSaving": 510331,
+      "approvedSaving": 0,
+      "forecastSaving": 122479,
+      "actualSaving": 0,
+      "createdAt": "2026-06-22",
+      "submittedAt": "2026-06-06",
+      "plannedImplementation": "2026-09-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Média",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 3,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-21-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-06-01",
+          "author": "Douglas Demaret Black Neto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-21-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-06-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-23",
+      "mbiId": "MBI-7-2026-0023",
+      "title": "Substituição de embalagem one-way",
+      "description": "Oportunidade identificada pelo SQUAD 07 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Parts",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-7",
+      "department": "PCP",
+      "owner": "Moises Kwon",
+      "creator": "Daniela Resende Lima",
+      "expectedSaving": 553442,
+      "approvedSaving": 0,
+      "forecastSaving": 132826,
+      "actualSaving": 0,
+      "createdAt": "2026-07-23",
+      "submittedAt": "2026-07-07",
+      "plannedImplementation": "2026-10-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Alta",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 4,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-22-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-07-01",
+          "author": "Daniela Resende Lima",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-22-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-07-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-24",
+      "mbiId": "MBI-8-2026-0024",
+      "title": "Otimização do estoque de segurança",
+      "description": "Oportunidade identificada pelo SQUAD 08 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Process",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-8",
+      "department": "Quality Assurance",
+      "owner": "Samuel de Francisco Lazarim",
+      "creator": "Samuel de Francisco Lazarim",
+      "expectedSaving": 106553,
+      "approvedSaving": 96963,
+      "forecastSaving": 87267,
+      "actualSaving": 0,
+      "createdAt": "2026-08-24",
+      "submittedAt": "2026-08-08",
+      "plannedImplementation": "2026-11-15",
+      "validation": "Validação técnica específica",
+      "priority": "Crítica",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 5,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-23-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-08-01",
+          "author": "Samuel de Francisco Lazarim",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-23-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-08-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-25",
+      "title": "Redução de movimentação com empilhadeira",
+      "description": "Oportunidade identificada pelo SQUAD 01 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Package",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-1",
+      "department": "Cost Optimization",
+      "owner": "Lucas Alfonso Brigatto",
+      "creator": "Lucas Alfonso Brigatto",
+      "expectedSaving": 149664,
+      "approvedSaving": 136194,
+      "forecastSaving": 98060,
+      "actualSaving": 76487,
+      "createdAt": "2026-01-01",
+      "submittedAt": "2026-01-09",
+      "plannedImplementation": "2026-04-15",
+      "actualImplementation": "2026-03-12",
+      "validation": "Validação via SAP Containers",
+      "priority": "Baixa",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 0,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-24-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-01-01",
+          "author": "Lucas Alfonso Brigatto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-24-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-01-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-26",
+      "mbiId": "MBI-2-2026-0026",
+      "title": "Adequação do lote de peças service",
+      "description": "Oportunidade identificada pelo SQUAD 02 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Parts",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-2",
+      "department": "SPEC",
+      "owner": "Gabriel Mendes Gozzer",
+      "creator": "Sergio Henrique Pinto",
+      "expectedSaving": 192775,
+      "approvedSaving": 0,
+      "forecastSaving": 46266,
+      "actualSaving": 0,
+      "createdAt": "2026-02-02",
+      "plannedImplementation": "2026-05-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Média",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 1,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-25-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-02-01",
+          "author": "Sergio Henrique Pinto",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-27",
+      "mbiId": "MBI-3-2026-0027",
+      "title": "Otimização de container para transmission",
+      "description": "Oportunidade identificada pelo SQUAD 03 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Process",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-3",
+      "department": "Materials",
+      "owner": "Felipe Freire Ramos",
+      "creator": "Leandro Zaidan Nunes",
+      "expectedSaving": 235886,
+      "approvedSaving": 0,
+      "forecastSaving": 56613,
+      "actualSaving": 0,
+      "createdAt": "2026-03-03",
+      "submittedAt": "2026-03-11",
+      "plannedImplementation": "2026-06-15",
+      "validation": "Validação técnica específica",
+      "priority": "Alta",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 2,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-26-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-03-01",
+          "author": "Leandro Zaidan Nunes",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-26-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-03-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-28",
+      "mbiId": "MBI-4-2026-0028",
+      "title": "Redução de consumo de etiquetas térmicas",
+      "description": "Oportunidade identificada pelo SQUAD 04 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Package",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-4",
+      "department": "PCP",
+      "owner": "Linda Helena Coutinho Andraues",
+      "creator": "Debora Vitoria Oliveira Medeiros",
+      "expectedSaving": 278997,
+      "approvedSaving": 0,
+      "forecastSaving": 66959,
+      "actualSaving": 0,
+      "createdAt": "2026-04-04",
+      "submittedAt": "2026-04-12",
+      "plannedImplementation": "2026-07-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Crítica",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 3,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-27-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-04-01",
+          "author": "Debora Vitoria Oliveira Medeiros",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-27-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-04-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-29",
+      "title": "Revisão de custo de manuseio portuário",
+      "description": "Oportunidade identificada pelo SQUAD 05 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Parts",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-5",
+      "department": "Quality Assurance",
+      "owner": "Kaue Rossato",
+      "creator": "Thiago Cazemiro Almeida Pina",
+      "expectedSaving": 322108,
+      "approvedSaving": 293118,
+      "forecastSaving": 211045,
+      "actualSaving": 0,
+      "createdAt": "2026-05-05",
+      "submittedAt": "2026-05-13",
+      "plannedImplementation": "2026-08-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Baixa",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 4,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-28-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-05-01",
+          "author": "Thiago Cazemiro Almeida Pina",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-28-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-05-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-30",
+      "mbiId": "MBI-6-2026-0030",
+      "title": "Aumento de cubagem no transporte nacional",
+      "description": "Oportunidade identificada pelo SQUAD 06 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Process",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-6",
+      "department": "Cost Optimization",
+      "owner": "Douglas Demaret Black Neto",
+      "creator": "Douglas Demaret Black Neto",
+      "expectedSaving": 365219,
+      "approvedSaving": 332349,
+      "forecastSaving": 259232,
+      "actualSaving": 202201,
+      "createdAt": "2026-06-06",
+      "submittedAt": "2026-06-14",
+      "plannedImplementation": "2026-09-15",
+      "actualImplementation": "2026-08-12",
+      "validation": "Validação técnica específica",
+      "priority": "Média",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 5,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-29-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-06-01",
+          "author": "Douglas Demaret Black Neto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-29-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-06-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-31",
+      "mbiId": "MBI-7-2026-0031",
+      "title": "Eliminação de inspeção logística duplicada",
+      "description": "Oportunidade identificada pelo SQUAD 07 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Package",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-7",
+      "department": "SPEC",
+      "owner": "Moises Kwon",
+      "creator": "Daniela Resende Lima",
+      "expectedSaving": 408330,
+      "approvedSaving": 0,
+      "forecastSaving": 97999,
+      "actualSaving": 0,
+      "createdAt": "2026-07-07",
+      "plannedImplementation": "2026-10-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Alta",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 0,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-30-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-07-01",
+          "author": "Daniela Resende Lima",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    },
+    {
+      "id": "idea-32",
+      "mbiId": "MBI-8-2026-0032",
+      "title": "Redução de embalagem para garnish",
+      "description": "Oportunidade identificada pelo SQUAD 08 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Parts",
+      "status": "Registrada (LI2)",
+      "squadId": "squad-8",
+      "department": "Materials",
+      "owner": "Henrique Zandoná Berto",
+      "creator": "Samuel de Francisco Lazarim",
+      "expectedSaving": 451441,
+      "approvedSaving": 0,
+      "forecastSaving": 108346,
+      "actualSaving": 0,
+      "createdAt": "2026-08-08",
+      "submittedAt": "2026-08-16",
+      "plannedImplementation": "2026-11-15",
+      "validation": "Validação via EO Approval",
+      "priority": "Crítica",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 1,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-31-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-08-01",
+          "author": "Samuel de Francisco Lazarim",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-31-2",
+          "status": "Registrada (LI2)",
+          "date": "2026-08-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Registrada (LI2)."
+        }
+      ]
+    },
+    {
+      "id": "idea-33",
+      "title": "Padronização de pallets entre fornecedores",
+      "description": "Oportunidade identificada pelo SQUAD 01 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Logística",
+      "type": "Process",
+      "status": "Com Saving Estimado (LI3)",
+      "squadId": "squad-1",
+      "department": "PCP",
+      "owner": "Matheus de Lima Macedo",
+      "creator": "Lucas Alfonso Brigatto",
+      "expectedSaving": 494552,
+      "approvedSaving": 0,
+      "forecastSaving": 118692,
+      "actualSaving": 0,
+      "createdAt": "2026-01-09",
+      "submittedAt": "2026-01-17",
+      "plannedImplementation": "2026-04-15",
+      "validation": "Validação técnica específica",
+      "priority": "Baixa",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 2,
+      "attachments": 0,
+      "history": [
+        {
+          "id": "hist-32-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-01-01",
+          "author": "Lucas Alfonso Brigatto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-32-2",
+          "status": "Com Saving Estimado (LI3)",
+          "date": "2026-01-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Com Saving Estimado (LI3)."
+        }
+      ]
+    },
+    {
+      "id": "idea-34",
+      "mbiId": "MBI-2-2026-0034",
+      "title": "Otimização da sequência de descarga",
+      "description": "Oportunidade identificada pelo SQUAD 02 para reduzir custos de package com validação técnica e financeira rastreável.",
+      "category": "Embalagem",
+      "type": "Package",
+      "status": "Aprovadas (LI4)",
+      "squadId": "squad-2",
+      "department": "Quality Assurance",
+      "owner": "Lucas de Oliveira Rodrigues",
+      "creator": "Sergio Henrique Pinto",
+      "expectedSaving": 537663,
+      "approvedSaving": 489273,
+      "forecastSaving": 381633,
+      "actualSaving": 0,
+      "createdAt": "2026-02-10",
+      "submittedAt": "2026-02-18",
+      "plannedImplementation": "2026-05-15",
+      "validation": "Validação via SAP Containers",
+      "priority": "Média",
+      "risk": "Baixo",
+      "tags": [
+        "Package",
+        "SU2B"
+      ],
+      "comments": 3,
+      "attachments": 1,
+      "history": [
+        {
+          "id": "hist-33-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-02-01",
+          "author": "Sergio Henrique Pinto",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-33-2",
+          "status": "Aprovadas (LI4)",
+          "date": "2026-02-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Aprovadas (LI4)."
+        }
+      ]
+    },
+    {
+      "id": "idea-35",
+      "mbiId": "MBI-3-2026-0035",
+      "title": "Conversão de cinta plástica para reutilizável",
+      "description": "Oportunidade identificada pelo SQUAD 03 para reduzir custos de parts com validação técnica e financeira rastreável.",
+      "category": "Material",
+      "type": "Parts",
+      "status": "Implementadas (LI5)",
+      "squadId": "squad-3",
+      "department": "Cost Optimization",
+      "owner": "Leandro Zaidan Nunes",
+      "creator": "Leandro Zaidan Nunes",
+      "expectedSaving": 580774,
+      "approvedSaving": 528504,
+      "forecastSaving": 443943,
+      "actualSaving": 346276,
+      "createdAt": "2026-03-11",
+      "submittedAt": "2026-03-19",
+      "plannedImplementation": "2026-06-15",
+      "actualImplementation": "2026-05-12",
+      "validation": "Validação via EO Approval",
+      "priority": "Alta",
+      "risk": "Médio",
+      "tags": [
+        "Parts",
+        "Logística"
+      ],
+      "comments": 4,
+      "attachments": 2,
+      "history": [
+        {
+          "id": "hist-34-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-03-01",
+          "author": "Leandro Zaidan Nunes",
+          "note": "Ideia criada no banco mestre."
+        },
+        {
+          "id": "hist-34-2",
+          "status": "Implementadas (LI5)",
+          "date": "2026-03-15",
+          "author": "Production Control Admin",
+          "note": "Status atualizado para Implementadas (LI5)."
+        }
+      ]
+    },
+    {
+      "id": "idea-36",
+      "mbiId": "MBI-4-2026-0036",
+      "title": "Redução do custo de armazenagem externa",
+      "description": "Oportunidade identificada pelo SQUAD 04 para reduzir custos de process com validação técnica e financeira rastreável.",
+      "category": "Processo",
+      "type": "Process",
+      "status": "Brainstorm (LI1)",
+      "squadId": "squad-4",
+      "department": "SPEC",
+      "owner": "Ramon Victor Fortes",
+      "creator": "Debora Vitoria Oliveira Medeiros",
+      "expectedSaving": 133885,
+      "approvedSaving": 0,
+      "forecastSaving": 32132,
+      "actualSaving": 0,
+      "createdAt": "2026-04-12",
+      "plannedImplementation": "2026-07-15",
+      "validation": "Validação técnica específica",
+      "priority": "Crítica",
+      "risk": "Alto",
+      "tags": [
+        "Process",
+        "Localização"
+      ],
+      "comments": 5,
+      "attachments": 3,
+      "history": [
+        {
+          "id": "hist-35-1",
+          "status": "Brainstorm (LI1)",
+          "date": "2026-04-01",
+          "author": "Debora Vitoria Oliveira Medeiros",
+          "note": "Ideia criada no banco mestre."
+        }
+      ]
+    }
+  ],
+  "monthlySavings": [
+    {
+      "month": "Jan",
+      "monthNumber": 1,
+      "target": 1250000,
+      "expected": 604800,
+      "forecast": 540000,
+      "actual": 510000,
+      "cumulativeTarget": 1250000,
+      "cumulativeForecast": 540000,
+      "cumulativeActual": 510000
+    },
+    {
+      "month": "Fev",
+      "monthNumber": 2,
+      "target": 1250000,
+      "expected": 806400,
+      "forecast": 720000,
+      "actual": 680000,
+      "cumulativeTarget": 2500000,
+      "cumulativeForecast": 1260000,
+      "cumulativeActual": 1190000
+    },
+    {
+      "month": "Mar",
+      "monthNumber": 3,
+      "target": 1250000,
+      "expected": 918400,
+      "forecast": 820000,
+      "actual": 790000,
+      "cumulativeTarget": 3750000,
+      "cumulativeForecast": 2080000,
+      "cumulativeActual": 1980000
+    },
+    {
+      "month": "Abr",
+      "monthNumber": 4,
+      "target": 1250000,
+      "expected": 996800,
+      "forecast": 890000,
+      "actual": 830000,
+      "cumulativeTarget": 5000000,
+      "cumulativeForecast": 2970000,
+      "cumulativeActual": 2810000
+    },
+    {
+      "month": "Mai",
+      "monthNumber": 5,
+      "target": 1250000,
+      "expected": 1131200,
+      "forecast": 1010000,
+      "actual": 910000,
+      "cumulativeTarget": 6250000,
+      "cumulativeForecast": 3980000,
+      "cumulativeActual": 3720000
+    },
+    {
+      "month": "Jun",
+      "monthNumber": 6,
+      "target": 1250000,
+      "expected": 1254400,
+      "forecast": 1120000,
+      "actual": 1040000,
+      "cumulativeTarget": 7500000,
+      "cumulativeForecast": 5100000,
+      "cumulativeActual": 4760000
+    },
+    {
+      "month": "Jul",
+      "monthNumber": 7,
+      "target": 1250000,
+      "expected": 1355200,
+      "forecast": 1210000,
+      "actual": 720000,
+      "cumulativeTarget": 8750000,
+      "cumulativeForecast": 6310000,
+      "cumulativeActual": 5480000
+    },
+    {
+      "month": "Ago",
+      "monthNumber": 8,
+      "target": 1250000,
+      "expected": 1500800,
+      "forecast": 1340000,
+      "actual": 640000,
+      "cumulativeTarget": 10000000,
+      "cumulativeForecast": 7650000,
+      "cumulativeActual": 6120000
+    },
+    {
+      "month": "Set",
+      "monthNumber": 9,
+      "target": 1250000,
+      "expected": 1691200,
+      "forecast": 1510000,
+      "actual": 0,
+      "cumulativeTarget": 11250000,
+      "cumulativeForecast": 9160000,
+      "cumulativeActual": 6120000
+    },
+    {
+      "month": "Out",
+      "monthNumber": 10,
+      "target": 1250000,
+      "expected": 1870400,
+      "forecast": 1670000,
+      "actual": 0,
+      "cumulativeTarget": 12500000,
+      "cumulativeForecast": 10830000,
+      "cumulativeActual": 6120000
+    },
+    {
+      "month": "Nov",
+      "monthNumber": 11,
+      "target": 1250000,
+      "expected": 2038400,
+      "forecast": 1820000,
+      "actual": 0,
+      "cumulativeTarget": 13750000,
+      "cumulativeForecast": 12650000,
+      "cumulativeActual": 6120000
+    },
+    {
+      "month": "Dez",
+      "monthNumber": 12,
+      "target": 1250000,
+      "expected": 2195200,
+      "forecast": 1960000,
+      "actual": 0,
+      "cumulativeTarget": 15000000,
+      "cumulativeForecast": 14610000,
+      "cumulativeActual": 6120000
+    }
+  ],
+  "meetings": [
+    {
+      "id": "meeting-1",
+      "title": "Follow Up — SQUAD 01",
+      "squadId": "squad-1",
+      "type": "Follow Up",
+      "date": "2026-08-26",
+      "time": "9:00",
+      "participants": [
+        "Lucas Alfonso Brigatto",
+        "Felipe Vizentin Maia",
+        "Lucas Almeida Franco",
+        "Matheus de Lima Macedo"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Concluída"
+    },
+    {
+      "id": "meeting-2",
+      "title": "Brainstorm — SQUAD 02",
+      "squadId": "squad-2",
+      "type": "Brainstorm",
+      "date": "2026-08-27",
+      "time": "10:00",
+      "participants": [
+        "Sergio Henrique Pinto",
+        "Thierry Franco Monteiro",
+        "Gabriel Mendes Gozzer",
+        "Caio Marchesani Schoereder"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Concluída"
+    },
+    {
+      "id": "meeting-3",
+      "title": "Out of Doors — SQUAD 03",
+      "squadId": "squad-3",
+      "type": "Out of Doors",
+      "date": "2026-08-28",
+      "time": "11:00",
+      "participants": [
+        "Leandro Zaidan Nunes",
+        "Jessica Pereira da Silva",
+        "Felipe Freire Ramos",
+        "Tiago da Silva de Lara"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Concluída"
+    },
+    {
+      "id": "meeting-4",
+      "title": "Follow Up — SQUAD 04",
+      "squadId": "squad-4",
+      "type": "Follow Up",
+      "date": "2026-08-29",
+      "time": "12:00",
+      "participants": [
+        "Debora Vitoria Oliveira Medeiros",
+        "Ramon Victor Fortes",
+        "Ricardo Martins dos Santos",
+        "Linda Helena Coutinho Andraues"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-5",
+      "title": "Brainstorm — SQUAD 05",
+      "squadId": "squad-5",
+      "type": "Brainstorm",
+      "date": "2026-08-30",
+      "time": "13:00",
+      "participants": [
+        "Thiago Cazemiro Almeida Pina",
+        "Raphael Garcia Domingues",
+        "Maria Fernanda Baptista de Oliveira",
+        "Levi Buck Borges"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-6",
+      "title": "Out of Doors — SQUAD 06",
+      "squadId": "squad-6",
+      "type": "Out of Doors",
+      "date": "2026-08-26",
+      "time": "14:00",
+      "participants": [
+        "Douglas Demaret Black Neto",
+        "Giovanni Gustavo Gobbo",
+        "Henrique Zandoná Berto",
+        "Lucas Dias do Val"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-7",
+      "title": "Follow Up — SQUAD 07",
+      "squadId": "squad-7",
+      "type": "Follow Up",
+      "date": "2026-09-27",
+      "time": "15:00",
+      "participants": [
+        "Daniela Resende Lima",
+        "Monique de Godoi Ribeiro",
+        "Rodrigo Carradore",
+        "Moises Kwon"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-8",
+      "title": "Brainstorm — SQUAD 08",
+      "squadId": "squad-8",
+      "type": "Brainstorm",
+      "date": "2026-09-28",
+      "time": "9:00",
+      "participants": [
+        "Samuel de Francisco Lazarim",
+        "Fabio Giordani",
+        "Henrique Zandoná Berto"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-9",
+      "title": "Out of Doors — SQUAD 01",
+      "squadId": "squad-1",
+      "type": "Out of Doors",
+      "date": "2026-09-29",
+      "time": "10:00",
+      "participants": [
+        "Lucas Alfonso Brigatto",
+        "Felipe Vizentin Maia",
+        "Lucas Almeida Franco",
+        "Matheus de Lima Macedo"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-10",
+      "title": "Follow Up — SQUAD 02",
+      "squadId": "squad-2",
+      "type": "Follow Up",
+      "date": "2026-09-30",
+      "time": "11:00",
+      "participants": [
+        "Sergio Henrique Pinto",
+        "Thierry Franco Monteiro",
+        "Gabriel Mendes Gozzer",
+        "Caio Marchesani Schoereder"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-11",
+      "title": "Brainstorm — SQUAD 03",
+      "squadId": "squad-3",
+      "type": "Brainstorm",
+      "date": "2026-09-26",
+      "time": "12:00",
+      "participants": [
+        "Leandro Zaidan Nunes",
+        "Jessica Pereira da Silva",
+        "Felipe Freire Ramos",
+        "Tiago da Silva de Lara"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    },
+    {
+      "id": "meeting-12",
+      "title": "Out of Doors — SQUAD 04",
+      "squadId": "squad-4",
+      "type": "Out of Doors",
+      "date": "2026-09-27",
+      "time": "13:00",
+      "participants": [
+        "Debora Vitoria Oliveira Medeiros",
+        "Ramon Victor Fortes",
+        "Ricardo Martins dos Santos",
+        "Linda Helena Coutinho Andraues"
+      ],
+      "agenda": [
+        "Revisão das ideias prioritárias",
+        "Pendências de validação",
+        "Próximos marcos"
+      ],
+      "notes": "Evolução revisada com responsáveis e prazos atualizados.",
+      "minutes": "Decisões registradas e ações direcionadas aos responsáveis.",
+      "status": "Agendada"
+    }
+  ],
+  "actions": [
+    {
+      "id": "action-1",
+      "description": "Validar memória de cálculo",
+      "origin": "Ideia",
+      "meetingId": "meeting-1",
+      "ideaId": "idea-1",
+      "squadId": "squad-1",
+      "owner": "Lucas Alfonso Brigatto",
+      "priority": "Média",
+      "status": "Open",
+      "dueDate": "2026-08-20"
+    },
+    {
+      "id": "action-2",
+      "description": "Confirmar container no SAP",
+      "origin": "MBI",
+      "meetingId": "meeting-2",
+      "ideaId": "idea-2",
+      "squadId": "squad-2",
+      "owner": "Thierry Franco Monteiro",
+      "priority": "Alta",
+      "status": "In Progress",
+      "dueDate": "2026-09-21"
+    },
+    {
+      "id": "action-3",
+      "description": "Obter EO approval",
+      "origin": "MCE",
+      "meetingId": "meeting-3",
+      "ideaId": "idea-3",
+      "squadId": "squad-3",
+      "owner": "Felipe Freire Ramos",
+      "priority": "Crítica",
+      "status": "Blocked",
+      "dueDate": "2026-08-22"
+    },
+    {
+      "id": "action-4",
+      "description": "Atualizar cadastro MBI",
+      "origin": "Reunião",
+      "meetingId": "meeting-4",
+      "ideaId": "idea-4",
+      "squadId": "squad-4",
+      "owner": "Linda Helena Coutinho Andraues",
+      "priority": "Média",
+      "status": "Completed",
+      "dueDate": "2026-09-23",
+      "completedAt": "2026-08-25"
+    },
+    {
+      "id": "action-5",
+      "description": "Revisar forecast MCE",
+      "origin": "Ideia",
+      "meetingId": "meeting-5",
+      "ideaId": "idea-5",
+      "squadId": "squad-5",
+      "owner": "Rafael Tezoto",
+      "priority": "Alta",
+      "status": "Open",
+      "dueDate": "2026-08-24"
+    },
+    {
+      "id": "action-6",
+      "description": "Anexar evidência técnica",
+      "origin": "MBI",
+      "meetingId": "meeting-6",
+      "ideaId": "idea-6",
+      "squadId": "squad-6",
+      "owner": "Douglas Demaret Black Neto",
+      "priority": "Crítica",
+      "status": "In Progress",
+      "dueDate": "2026-09-25"
+    },
+    {
+      "id": "action-7",
+      "description": "Validar memória de cálculo",
+      "origin": "MCE",
+      "meetingId": "meeting-7",
+      "ideaId": "idea-7",
+      "squadId": "squad-7",
+      "owner": "Rodrigo Carradore",
+      "priority": "Média",
+      "status": "Blocked",
+      "dueDate": "2026-08-26"
+    },
+    {
+      "id": "action-8",
+      "description": "Confirmar container no SAP",
+      "origin": "Reunião",
+      "meetingId": "meeting-8",
+      "ideaId": "idea-8",
+      "squadId": "squad-8",
+      "owner": "Fabio Giordani",
+      "priority": "Alta",
+      "status": "Completed",
+      "dueDate": "2026-09-27",
+      "completedAt": "2026-08-25"
+    },
+    {
+      "id": "action-9",
+      "description": "Obter EO approval",
+      "origin": "Ideia",
+      "meetingId": "meeting-9",
+      "ideaId": "idea-9",
+      "squadId": "squad-1",
+      "owner": "Matheus de Lima Macedo",
+      "priority": "Crítica",
+      "status": "Open",
+      "dueDate": "2026-08-28"
+    },
+    {
+      "id": "action-10",
+      "description": "Atualizar cadastro MBI",
+      "origin": "MBI",
+      "meetingId": "meeting-10",
+      "ideaId": "idea-10",
+      "squadId": "squad-2",
+      "owner": "Caio Marchesani Schoereder",
+      "priority": "Média",
+      "status": "In Progress",
+      "dueDate": "2026-09-20"
+    },
+    {
+      "id": "action-11",
+      "description": "Revisar forecast MCE",
+      "origin": "MCE",
+      "meetingId": "meeting-11",
+      "ideaId": "idea-11",
+      "squadId": "squad-3",
+      "owner": "Leandro Zaidan Nunes",
+      "priority": "Alta",
+      "status": "Blocked",
+      "dueDate": "2026-08-21"
+    },
+    {
+      "id": "action-12",
+      "description": "Anexar evidência técnica",
+      "origin": "Reunião",
+      "meetingId": "meeting-12",
+      "ideaId": "idea-12",
+      "squadId": "squad-4",
+      "owner": "Ramon Victor Fortes",
+      "priority": "Crítica",
+      "status": "Completed",
+      "dueDate": "2026-09-22",
+      "completedAt": "2026-08-25"
+    },
+    {
+      "id": "action-13",
+      "description": "Validar memória de cálculo",
+      "origin": "Ideia",
+      "meetingId": "meeting-1",
+      "ideaId": "idea-13",
+      "squadId": "squad-5",
+      "owner": "Thiago Cazemiro Almeida Pina",
+      "priority": "Média",
+      "status": "Open",
+      "dueDate": "2026-08-23"
+    },
+    {
+      "id": "action-14",
+      "description": "Confirmar container no SAP",
+      "origin": "MBI",
+      "meetingId": "meeting-2",
+      "ideaId": "idea-14",
+      "squadId": "squad-6",
+      "owner": "Lucas Dias do Val",
+      "priority": "Alta",
+      "status": "In Progress",
+      "dueDate": "2026-09-24"
+    },
+    {
+      "id": "action-15",
+      "description": "Obter EO approval",
+      "origin": "MCE",
+      "meetingId": "meeting-3",
+      "ideaId": "idea-15",
+      "squadId": "squad-7",
+      "owner": "Rodrigo Carradore",
+      "priority": "Crítica",
+      "status": "Blocked",
+      "dueDate": "2026-08-25"
+    },
+    {
+      "id": "action-16",
+      "description": "Atualizar cadastro MBI",
+      "origin": "Reunião",
+      "meetingId": "meeting-4",
+      "ideaId": "idea-16",
+      "squadId": "squad-8",
+      "owner": "Samuel de Francisco Lazarim",
+      "priority": "Média",
+      "status": "Completed",
+      "dueDate": "2026-09-26",
+      "completedAt": "2026-08-25"
+    },
+    {
+      "id": "action-17",
+      "description": "Revisar forecast MCE",
+      "origin": "Ideia",
+      "meetingId": "meeting-5",
+      "ideaId": "idea-17",
+      "squadId": "squad-1",
+      "owner": "Felipe Vizentin Maia",
+      "priority": "Alta",
+      "status": "Open",
+      "dueDate": "2026-08-27"
+    },
+    {
+      "id": "action-18",
+      "description": "Anexar evidência técnica",
+      "origin": "MBI",
+      "meetingId": "meeting-6",
+      "ideaId": "idea-18",
+      "squadId": "squad-2",
+      "owner": "Rayan Queiroz Harder",
+      "priority": "Crítica",
+      "status": "In Progress",
+      "dueDate": "2026-09-28"
+    }
+  ],
+  "mbi": [
+    {
+      "id": "mbi-1",
+      "ideaId": "idea-1",
+      "status": "Pending",
+      "owner": "Felipe Vizentin Maia",
+      "plannedDate": "2026-08-10",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 5
+    },
+    {
+      "id": "mbi-2",
+      "ideaId": "idea-2",
+      "status": "In Progress",
+      "owner": "Gabriel Mendes Gozzer",
+      "plannedDate": "2026-08-11",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 6
+    },
+    {
+      "id": "mbi-3",
+      "ideaId": "idea-3",
+      "status": "Registered",
+      "owner": "Tiago da Silva de Lara",
+      "plannedDate": "2026-08-12",
+      "registeredAt": "2026-08-14",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 7
+    },
+    {
+      "id": "mbi-4",
+      "ideaId": "idea-4",
+      "status": "Validated",
+      "owner": "Felipe Gregolin",
+      "plannedDate": "2026-08-13",
+      "registeredAt": "2026-08-15",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 8
+    },
+    {
+      "id": "mbi-5",
+      "ideaId": "idea-5",
+      "status": "Issue",
+      "owner": "Kaue Rossato",
+      "plannedDate": "2026-08-14",
+      "registeredAt": "2026-08-16",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 9
+    },
+    {
+      "id": "mbi-6",
+      "ideaId": "idea-6",
+      "status": "Not Started",
+      "owner": "Giovanni Gustavo Gobbo",
+      "plannedDate": "2026-08-15",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 10
+    },
+    {
+      "id": "mbi-7",
+      "ideaId": "idea-7",
+      "status": "Pending",
+      "owner": "Moises Kwon",
+      "plannedDate": "2026-08-16",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 11
+    },
+    {
+      "id": "mbi-8",
+      "ideaId": "idea-8",
+      "status": "In Progress",
+      "owner": "Henrique Zandoná Berto",
+      "plannedDate": "2026-08-17",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 12
+    },
+    {
+      "id": "mbi-9",
+      "ideaId": "idea-9",
+      "status": "Registered",
+      "owner": "Arthur Locatelli Santurbano",
+      "plannedDate": "2026-08-18",
+      "registeredAt": "2026-08-20",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 5
+    },
+    {
+      "id": "mbi-10",
+      "ideaId": "idea-10",
+      "status": "Validated",
+      "owner": "Lucas de Oliveira Rodrigues",
+      "plannedDate": "2026-08-19",
+      "registeredAt": "2026-08-21",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 6
+    },
+    {
+      "id": "mbi-11",
+      "ideaId": "idea-11",
+      "status": "Issue",
+      "owner": "Jessica Pereira da Silva",
+      "plannedDate": "2026-08-20",
+      "registeredAt": "2026-08-22",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 7
+    },
+    {
+      "id": "mbi-12",
+      "ideaId": "idea-12",
+      "status": "Not Started",
+      "owner": "Ricardo Martins dos Santos",
+      "plannedDate": "2026-08-21",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 8
+    },
+    {
+      "id": "mbi-13",
+      "ideaId": "idea-13",
+      "status": "Pending",
+      "owner": "Raphael Garcia Domingues",
+      "plannedDate": "2026-08-22",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 9
+    },
+    {
+      "id": "mbi-14",
+      "ideaId": "idea-14",
+      "status": "In Progress",
+      "owner": "Eric Tadeu Reis",
+      "plannedDate": "2026-08-23",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 10
+    },
+    {
+      "id": "mbi-15",
+      "ideaId": "idea-15",
+      "status": "Registered",
+      "owner": "Moises Kwon",
+      "plannedDate": "2026-08-24",
+      "registeredAt": "2026-08-12",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 11
+    },
+    {
+      "id": "mbi-16",
+      "ideaId": "idea-16",
+      "status": "Validated",
+      "owner": "Fabio Giordani",
+      "plannedDate": "2026-08-25",
+      "registeredAt": "2026-08-13",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 12
+    },
+    {
+      "id": "mbi-17",
+      "ideaId": "idea-17",
+      "status": "Issue",
+      "owner": "Lucas Almeida Franco",
+      "plannedDate": "2026-08-26",
+      "registeredAt": "2026-08-14",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 5
+    },
+    {
+      "id": "mbi-18",
+      "ideaId": "idea-18",
+      "status": "Not Started",
+      "owner": "Sergio Henrique Pinto",
+      "plannedDate": "2026-08-27",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 6
+    },
+    {
+      "id": "mbi-19",
+      "ideaId": "idea-19",
+      "status": "Pending",
+      "owner": "Julio Cesar Barreiro de Lima",
+      "plannedDate": "2026-08-10",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 7
+    },
+    {
+      "id": "mbi-20",
+      "ideaId": "idea-20",
+      "status": "In Progress",
+      "owner": "Debora Vitoria Oliveira Medeiros",
+      "plannedDate": "2026-08-11",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 8
+    },
+    {
+      "id": "mbi-21",
+      "ideaId": "idea-21",
+      "status": "Registered",
+      "owner": "Levi Buck Borges",
+      "plannedDate": "2026-08-12",
+      "registeredAt": "2026-08-18",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 9
+    },
+    {
+      "id": "mbi-22",
+      "ideaId": "idea-22",
+      "status": "Validated",
+      "owner": "Henrique Zandoná Berto",
+      "plannedDate": "2026-08-13",
+      "registeredAt": "2026-08-19",
+      "pending": "Completar texto em inglês",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 10
+    },
+    {
+      "id": "mbi-23",
+      "ideaId": "idea-23",
+      "status": "Issue",
+      "owner": "Moises Kwon",
+      "plannedDate": "2026-08-14",
+      "registeredAt": "2026-08-20",
+      "pending": "Anexar memória de cálculo",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 11
+    },
+    {
+      "id": "mbi-24",
+      "ideaId": "idea-24",
+      "status": "Not Started",
+      "owner": "Samuel de Francisco Lazarim",
+      "plannedDate": "2026-08-15",
+      "pending": "Sem pendência crítica",
+      "note": "Cadastro acompanhado pelo Production Control.",
+      "slaDays": 12
+    }
+  ],
+  "notifications": [],
+  "generatedReports": []
+}

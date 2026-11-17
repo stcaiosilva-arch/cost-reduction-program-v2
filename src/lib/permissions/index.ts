@@ -1,16 +1,16 @@
 import type { UserRole } from '../../types/domain'
+import { ROLE_PERMISSIONS } from '../../mocks/authMocks'
+import type { SandboxPermission } from '../../types/auth'
 
-export type Permission = 'canCreateIdea' | 'canEditIdea' | 'canApproveIdea' | 'canManageSquad' | 'canManageUsers' | 'canEditSavings' | 'canManageMCE' | 'canExportReports' | 'canImportData' | 'canResetTestData' | 'partVolume.view' | 'partVolume.manageData' | 'partVolume.importPpl' | 'partVolume.importBusinessPlan' | 'partVolume.manageRules'
+export type Permission = SandboxPermission | 'canEditIdea' | 'canManageSquad' | 'canEditSavings' | 'canManageMCE' | 'canExportReports' | 'canImportData' | 'canResetTestData' | 'partVolume.view' | 'partVolume.manageData' | 'partVolume.importPpl' | 'partVolume.importBusinessPlan' | 'partVolume.manageRules'
 
 const volumeManagerPermissions:Permission[]=['partVolume.view','partVolume.manageData','partVolume.importPpl','partVolume.importBusinessPlan','partVolume.manageRules']
 
 const rolePermissions: Record<UserRole, Permission[]> = {
   ADMIN: ['canCreateIdea', 'canEditIdea', 'canApproveIdea', 'canManageSquad', 'canManageUsers', 'canEditSavings', 'canManageMCE', 'canExportReports', 'canImportData', 'canResetTestData', ...volumeManagerPermissions],
-  PRODUCTION_CONTROL: ['canCreateIdea', 'canEditIdea', 'canApproveIdea', 'canManageSquad', 'canEditSavings', 'canManageMCE', 'canExportReports', 'canImportData', ...volumeManagerPermissions],
-  SQUAD_LEADER: ['canCreateIdea', 'canEditIdea', 'canExportReports'],
-  SQUAD_MEMBER: ['canCreateIdea', 'canEditIdea'],
-  VIEWER: ['canExportReports', 'partVolume.view'],
+  SQUAD_MEMBER: ['canCreateIdea', 'canEditIdea', 'canExportReports'],
+  MANAGER: ['canExportReports', 'partVolume.view'],
 }
 
-export const hasPermission = (role: UserRole, permission: Permission) => rolePermissions[role].includes(permission)
-export const getPermissions = (role: UserRole) => new Set(rolePermissions[role])
+export const hasPermission = (role: UserRole, permission: Permission) => permission in ROLE_PERMISSIONS[role] ? ROLE_PERMISSIONS[role][permission as SandboxPermission] : rolePermissions[role].includes(permission)
+export const getPermissions = (role: UserRole) => new Set<Permission>([...rolePermissions[role], ...Object.entries(ROLE_PERMISSIONS[role]).filter(([,allowed])=>allowed).map(([permission])=>permission as Permission)])
